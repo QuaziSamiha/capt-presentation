@@ -13,6 +13,22 @@
 \hypersetup{pdftitle={All You Need is One: Capsule Prompt Tuning with a Single Vector},
             pdfauthor={Quazi Samiha Tasnim, Fawzia Fairooz}}
 
+% Outline roadmap stop: \rstop{x}{number}{colour}{label}{up|down}
+\newcommand{\rstop}[5]{%
+  \node[circle, fill=#3, draw=white, line width=1.2pt, text=white, font=\small\bfseries,
+        minimum size=0.68cm, inner sep=0pt] (s#2) at (#1,0) {#2};
+  \ifstrequal{#5}{up}
+    {\draw[#3!60, line width=0.5pt] (s#2.north) -- ++(0,0.35);
+     \node[anchor=south, font=\small, text=#3, text height=1.7ex, text depth=0.5ex] at ($(s#2.north)+(0,0.35)$) {#4};}
+    {\draw[#3!60, line width=0.5pt] (s#2.south) -- ++(0,-0.35);
+     \node[anchor=north, font=\small, text=#3, text height=1.7ex, text depth=0.5ex] at ($(s#2.south)+(0,-0.35)$) {#4};}}
+% Phase brace: \rphase{x-from}{x-to}{colour}{title}{subtitle}
+\newcommand{\rphase}[5]{%
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, #3, line width=0.8pt]
+       (#1,-1.75) -- (#2,-1.75)
+       node[midway, below=7pt, align=center, font=\footnotesize]
+       {\textbf{\color{#3}#4}\\[-1pt]{\color{softgray}\scriptsize #5}};}
+
 \begin{document}
 
 % =====================================================================
@@ -46,28 +62,32 @@
 
 % =====================================================================
 \begin{frame}{Outline}
-\begin{columns}[T]
-\column{0.45\textwidth}
-\begin{enumerate}
-  \item Introduction
-  \begin{itemize}
-    \item \footnotesize About the Paper
-    \item \footnotesize Background
-  \end{itemize}
-  \item Challenges
-  \item Motivation
-  \item Related Work
-  \item Methodology
-  \item Experiments
-\end{enumerate}
-\column{0.45\textwidth}
-\begin{enumerate}\setcounter{enumi}{6}
-  \item Contributions
-  \item Limitations (Research Gaps)
-  \item Our Proposal
-  \item Conclusion
-\end{enumerate}
-\end{columns}
+\centering
+\vspace*{0.7cm}
+\begin{tikzpicture}
+  % timeline track, coloured by phase
+  \draw[navy!35,   line width=3pt, line cap=round] (-0.4,0) -- (4.9,0);
+  \draw[accent!35, line width=3pt]                 (4.9,0)  -- (9.1,0);
+  \draw[good!40,   line width=3pt, line cap=round] (9.1,0)  -- (13.0,0);
+  \draw[good!40, -{Stealth[length=7pt]}, line width=3pt] (12.9,0) -- (13.5,0);
+
+  % stops
+  \rstop{0.0} {1} {navy}  {Introduction}       {up}
+  \rstop{1.4} {2} {navy}  {Challenges}         {down}
+  \rstop{2.8} {3} {navy}  {Motivation}         {up}
+  \rstop{4.2} {4} {navy}  {Related Work} {down}
+  \rstop{5.6} {5} {accent}{Methodology}        {up}
+  \rstop{7.0} {6} {accent}{Experiments}        {down}
+  \rstop{8.4} {7} {accent}{Contributions}      {up}
+  \rstop{9.8} {8} {good}  {Limitations}        {down}
+  \rstop{11.2}{9} {good}  {Our Proposal} {up}
+  \rstop{12.6}{10}{good}  {Conclusion}         {down}
+
+  % phases
+  \rphase{-0.4}{4.6} {navy}  {Context}  {Why prompt tuning needs a rethink}
+  \rphase{5.1}{8.9}  {accent}{The Paper: CaPT}{One capsule vector per layer}
+  \rphase{9.4}{13.0} {good}  {Our Work} {Gaps \& Bangla extension}
+\end{tikzpicture}
 \end{frame}
 
 % =====================================================================
