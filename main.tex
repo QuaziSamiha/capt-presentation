@@ -3,16 +3,17 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{fontawesome5}
+\usepackage{colortbl,array}
 \usetheme{buet}
 
-\title[CaPT \;$\cdot$\; NeurIPS 2025]
-      {All You Need is One:\\Capsule Prompt Tuning with a Single Vector}
-\author[Quazi Samiha Tasnim \;\&\; Fawzia Fairooz]{Quazi Samiha Tasnim \and Fawzia Fairooz}
-\date{\today}
-\footmiddle{All You Need is One: Capsule Prompt Tuning with a Single Vector}
+\title[ViCaPT \;$\cdot$\; CSE 6709]
+      {ViCaPT: Vision-Aware Capsule Prompt-Tuning\\for Image-to-Text Generation}
+\author[Fawzia Fairooz \;\&\; Quazi Samiha Tasnim]{Fawzia Fairooz \and Quazi Samiha Tasnim}
+\date{December 9, 2026}
+\footmiddle{ViCaPT: Vision-Aware Capsule Prompt-Tuning for Image-to-Text Generation}
 
-\hypersetup{pdftitle={All You Need is One: Capsule Prompt Tuning with a Single Vector},
-            pdfauthor={Quazi Samiha Tasnim, Fawzia Fairooz}}
+\hypersetup{pdftitle={ViCaPT: Vision-Aware Capsule Prompt-Tuning for Image-to-Text Generation},
+            pdfauthor={Fawzia Fairooz, Quazi Samiha Tasnim}}
 
 % Outline roadmap stop: \rstop{x}{number}{colour}{label}{up|down}
 \newcommand{\rstop}[5]{%
@@ -26,12 +27,24 @@
      
      
      \small, text=#3, text height=1.7ex, text depth=0.5ex] at ($(s#2.south)+(0,-0.35)$) {#4};}}
-% Phase brace: \rphase{x-from}{x-to}{colour}{title}{subtitle}
+% Outline sub-point with hanging indent
+\newcommand{\ofirst}{\hyphenpenalty=10000\hangindent=0.75em\hangafter=1\noindent$\cdot$\,}
+\newcommand{\osub}{\par\ofirst}
+\newcommand{\oend}{\par}
+% Icon bullet: \ibul{colour}{icon}
+\newcommand{\ibul}[2]{\tikz[baseline=-0.75ex]\node[circle, fill=#1, text=white, inner sep=0pt,
+  minimum size=0.62cm, font=\footnotesize]{#2};}
+% Phase brace:\rphase{x-from}{x-to}{colour}{title}{subtitle}
 \newcommand{\rphase}[5]{%
   \draw[decorate, decoration={brace, mirror, amplitude=5pt}, #3, line width=0.8pt]
        (#1,-1.75) -- (#2,-1.75)
        node[midway, below=7pt, align=center, font=\footnotesize]
        {\textbf{\color{#3}#4}\\[-1pt]{\color{softgray}\scriptsize #5}};}
+
+% References: \reflink{n} in text links to \reftarget{n} on the References slide
+\newcommand{\reflink}[1]{\hyperlink{ref#1}{\textcolor{accent}{\textbf{[#1]}}}}
+\newcommand{\reftarget}[1]{\hypertarget{ref#1}{\textcolor{accent}{\textbf{[#1]}}}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{\textcolor{navymid}{doi:\,#1}}}
 
 \begin{document}
 
@@ -45,21 +58,19 @@
   \node[anchor=west, text=white, font=\footnotesize, align=left] at ([xshift=0.15cm]logo.east)
        {Bangladesh University of Engineering and Technology (BUET)\\Department of Computer Science and Engineering};
   \node[text=white, font=\LARGE\bfseries, align=center] at ([yshift=-2.3cm]current page.north)
-       {All You Need is One:\\[2pt] Capsule Prompt Tuning with a Single Vector};
-  \node[text=navy, font=\normalsize\bfseries, align=center] at ([yshift=-3.95cm]current page.north)
-       {CSE 6709: Deep Learning};
-  \node[text=softgray, font=\footnotesize, align=center] at ([yshift=-4.4cm]current page.north)
-       {Paper Presentation \;$\cdot$\; Liu \textit{et al.}, NeurIPS 2025};
+       {ViCaPT: Vision-Aware Capsule Prompt-Tuning\\[2pt] for Image-to-Text Generation};
+  \node[text=navy, font=\normalsize\bfseries, align=center] at ([yshift=-4.2cm]current page.north)
+       {Deep Learning (CSE 6709)};
 
   \node[anchor=north, align=center, font=\small] at ([xshift=-4.9cm,yshift=-4.95cm]current page.north)
        {{\color{accent}\bfseries Presented To}\\[3pt]
         \textbf{Dr. Mahmuda Naznin}\\ Professor\\ CSE Dept, BUET};
   \node[anchor=north, align=center, font=\small] at ([xshift=0cm,yshift=-4.95cm]current page.north)
        {{\color{accent}\bfseries Presented By}\\[3pt]
-        \textbf{Quazi Samiha Tasnim}\\ ID: 0424052086\\ MSc Engg., CSE Dept, BUET};
+        \textbf{Fawzia Fairooz}\\ ID: 0423052028\\ MSc Engg., CSE Dept, BUET};
   \node[anchor=north, align=center, font=\small] at ([xshift=4.9cm,yshift=-4.95cm]current page.north)
        {{\color{accent}\bfseries Presented By}\\[3pt]
-        \textbf{Fawzia Fairooz}\\ ID: 0423052028\\ MSc Engg., CSE Dept, BUET};
+        \textbf{Quazi Samiha Tasnim}\\ ID: 0424052086\\ MSc Engg., CSE Dept, BUET};
   \node[font=\footnotesize, text=softgray] at ([yshift=0.45cm]current page.south) {\insertdate};
 \end{tikzpicture}
 \end{frame}
@@ -67,30 +78,40 @@
 % =====================================================================
 \begin{frame}{Outline}
 \centering
-\vspace*{0.7cm}
-\begin{tikzpicture}
+\vspace*{0.2cm}
+\begin{tikzpicture}[
+    stop/.style={circle, draw=white, line width=1.2pt, text=white, font=\small\bfseries,
+                 minimum size=0.7cm, inner sep=0pt},
+    lbl/.style={anchor=base, font=\footnotesize\bfseries},
+    sub/.style={anchor=north, font=\scriptsize, text=softgray, align=left, text width=2.25cm},
+    phase/.style={font=\scriptsize\bfseries}]
+
   % timeline track, coloured by phase
-  \draw[navy!35,   line width=3pt, line cap=round] (-0.4,0) -- (4.9,0);
-  \draw[accent!35, line width=3pt]                 (4.9,0)  -- (9.1,0);
-  \draw[good!40,   line width=3pt, line cap=round] (9.1,0)  -- (13.0,0);
-  \draw[good!40, -{Stealth[length=7pt]}, line width=3pt] (12.9,0) -- (13.5,0);
+  \draw[navy!35,   line width=3pt, line cap=round] (-0.4,0) -- (5.55,0);
+  \draw[accent!35, line width=3pt]                 (5.55,0) -- (8.0,0);
+  \draw[good!40,   line width=3pt]                 (8.0,0)  -- (12.1,0);
+  \draw[good!40, -{Stealth[length=7pt]}, line width=3pt] (12.0,0) -- (12.6,0);
 
-  % stops
-  \rstop{0.0} {1} {navy}  {Introduction}       {up}
-  \rstop{1.4} {2} {navy}  {Challenges}         {down}
-  \rstop{2.8} {3} {navy}  {Motivation}         {up}
-  \rstop{4.2} {4} {navy}  {Related Work} {down}
-  \rstop{5.6} {5} {accent}{Methodology}        {up}
-  \rstop{7.0} {6} {accent}{Experiments}        {down}
-  \rstop{8.4} {7} {accent}{Contributions}      {up}
-  \rstop{9.8} {8} {good}  {Limitations}        {down}
-  \rstop{11.2}{9} {good}  {Our Proposal} {up}
-  \rstop{12.6}{10}{good}  {Conclusion}         {down}
+  % stops: x / number / colour / label / sub-points
+  \foreach \x/\n/\c/\l/\s in {
+      0.0/1/navy/Motivation/{\centering Why it matters},
+      2.2/2/navy/Applications/{\centering Real-world uses},
+      4.4/3/navy/Challenges/{\centering What is hard},
+      6.75/4/accent/Relevant Work/{\ofirst System model\osub Dataset\osub Method\osub Metrics\osub Contribution\osub \textcolor{accent}{\textbf{Gap:} where it fails}\oend},
+      9.55/5/good/Problem Formulation/{\ofirst Proposed Model\osub Dataset\osub Example\oend},
+      11.85/6/good/Solution/{\ofirst Workflow\osub Example\oend}} {
+    \node[stop, fill=\c] (s\n) at (\x,0) {\n};
+    \draw[\c!60, line width=0.5pt] (s\n.north) -- ++(0,0.3);
+    \node[lbl, text=\c] at (\x,0.75) {\l};
+    \draw[\c!60, line width=0.5pt] (s\n.south) -- ++(0,-0.3);
+    \node[sub] at ($(s\n.south)+(0,-0.3)$) {\s};
+  }
 
-  % phases
-  \rphase{-0.4}{4.6} {navy}  {Context}  {Why prompt tuning needs a rethink}
-  \rphase{5.1}{8.9}  {accent}{The Paper: CaPT}{One capsule vector per layer}
-  \rphase{9.4}{13.0} {good}  {Our Work} {Gaps \& Bangla extension}
+  % phase bands
+  \foreach \a/\b/\c/\t in {-0.8/5.3/navy/CONTEXT, 5.65/7.9/accent/LITERATURE, 8.1/12.6/good/OUR WORK} {
+    \draw[\c!50, line width=0.8pt] (\a,1.3) -- (\b,1.3);
+    \node[phase, text=\c, anchor=south] at ({(\a+\b)/2},1.35) {\t};
+  }
 \end{tikzpicture}
 \end{frame}
 
@@ -98,46 +119,175 @@
 \section{Introduction}
 
 \begin{frame}{Introduction}
-\begin{columns}[c]
-\column{0.60\textwidth}
-\small What does the title mean?\par\vspace{6pt}
+\centering
 \begin{tikzpicture}[
-    key/.style={rounded corners=3pt, line width=0.8pt, minimum width=2.7cm, minimum height=0.9cm,
-                align=center, font=\small\bfseries},
-    txt/.style={text width=4.6cm, align=left, font=\small, anchor=west}]
-  \node[key, draw=accent, fill=accent!8, text=accent] (k1) at (0,0)    {All You Need\\is One};
-  \node[txt] at (1.6,0)    {Just \textbf{one} small vector per layer is enough.};
-  \node[key, draw=navy, fill=navylight, text=navy] (k2) at (0,-1.3)  {Capsule};
-  \node[txt] at (1.6,-1.3) {A tiny package of two things: \textbf{the task} and \textbf{the input}.};
-  \node[key, draw=good, fill=good!8, text=good] (k3) at (0,-2.6)     {Prompt Tuning};
-  \node[txt] at (1.6,-2.6) {Keep the LLM frozen; learn only a few \textbf{prompt} vectors.};
-\end{tikzpicture}
+    icon/.style={circle, minimum size=1.0cm, inner sep=0pt, text=white, font=\large},
+    head/.style={font=\small\bfseries, align=center},
+    body/.style={font=\scriptsize, align=center, text width=3.0cm, text=black!75},
+    flow/.style={-{Stealth[length=6pt]}, line width=1.1pt, softgray!60}]
 
-\vspace{8pt}
-\small The paper proposes \textbf{CaPT}, a simple prompt-tuning method that uses a
-\textbf{single capsule prompt} instead of many soft prompts.
-\column{0.36\textwidth}
-\begin{block}{Paper Info}
-\footnotesize
-\textbf{Title:} All You Need is One: Capsule Prompt Tuning with a Single Vector\\[4pt]
-\textbf{Authors:} Yiyang Liu, \dots, Qifan Wang, Cheng Han\\[4pt]
-\textbf{Venue:} NeurIPS 2025\\[4pt]
-\textbf{Area:} Parameter-efficient fine-tuning (PEFT) of LLMs\\[4pt]
-\textbf{Code:} \href{https://github.com/comeandcode/CaPT}{\textcolor{navymid}{\underline{\texttt{github.com/comeandcode/CaPT}}}}
-\end{block}
+  % ---- story: four steps (icons + text, no boxes) -----------------------
+  \foreach \x/\c/\ic/\h/\t [count=\i] in {
+      0.0/navy/\faCogs/PEFT/{Train only a \textbf{few}\\parameters},
+      3.6/softgray/\faHourglassHalf/Prompt Tuning/{\textbf{Many} prompts +\\slow length search},
+      7.2/accent/\faCapsules/CaPT/{Just \textbf{one} capsule\\prompt per layer},
+      10.8/navymid/\faFont/Current State/{Tested on\\\textbf{text only}}} {
+    \node[icon, fill=\c] (i\i) at (\x,0) {\ic};
+    \node[head, text=\c, below=3pt of i\i] (h\i) {\h};
+    \node[body, below=0pt of h\i] {\t};
+  }
+  \foreach \a/\b in {1/2,2/3,3/4} \draw[flow] ([xshift=0.9cm]i\a.east) -- ([xshift=-0.9cm]i\b.west);
+
+  % ---- divider ------------------------------------------------------------
+  \draw[steel, line width=0.6pt] (-1.4,-2.4) -- (12.2,-2.4);
+
+  % ---- our idea: ViCaPT ---------------------------------------------------
+  \node[anchor=west, font=\normalsize\bfseries, text=good, align=left] at (-1.5,-3.35)
+        {\faEye\; Our idea:\\ViCaPT};
+  \node[font=\small\bfseries, text=navy]   (img) at (3.0,-3.05) {\faImage\; Image};
+  \node[font=\small\bfseries, text=accent] (tsk) at (3.0,-3.65) {\faTasks\; Task};
+  \node[rounded corners=10pt, fill=good, text=white, font=\small\bfseries,
+        minimum width=2.4cm, minimum height=0.8cm] (cap) at (6.3,-3.35) {\faCapsules\; Capsule};
+  \draw[flow, good] (img.east) -- (cap.west);
+  \draw[flow, good] (tsk.east) -- (cap.west);
+  \node[font=\small, align=left, text width=3.6cm, text=black!80] (out) at (10.2,-3.35)
+        {\faCommentDots\; \textit{``A dog catches a red frisbee in the park.''}};
+  \draw[flow, good] (cap.east) -- (out.west);
+
+  % ---- research goal ------------------------------------------------------
+  \node[font=\small, text=navy, align=center] at (5.4,-4.8)
+        {\faBullseye\; \textbf{Goal:} turn images into the right text, while training only a few parameters};
+\end{tikzpicture}
+\end{frame}
+
+% =====================================================================
+\section{Motivation}
+
+\begin{frame}{Motivation}
+\begin{columns}[c]
+\column{0.78\textwidth}
+\begin{itemize}\setlength\itemsep{2pt}\setlength\labelsep{8pt}
+  \item[\ibul{navy}{\faSlidersH}] \textbf{Parameter Efficiency}\\
+        {\footnotesize\color{softgray} Adapt large models by training very few parameters}
+  \item[\ibul{navymid}{\faFingerprint}] \textbf{Instance-Aware Learning}\\
+        {\footnotesize\color{softgray} Use each input's own information as guidance}
+  \item[\ibul{accent}{\faLayerGroup}] \textbf{Multimodal Extension}\\
+        {\footnotesize\color{softgray} Take CaPT from text understanding to image-to-text generation}
+  \item[\ibul{good}{\faLanguage}] \textbf{Bangla Language Support}\\
+        {\footnotesize\color{softgray} Better image captioning for an under-represented language}
+  \item[\ibul{navy}{\faAnchor}] \textbf{Attention Anchor}\\
+        {\footnotesize\color{softgray} Build stronger attention between image and text}
+\end{itemize}
+\end{columns}
+\end{frame}
+% =====================================================================
+\section{Applications}
+
+\begin{frame}{Applications}
+\vspace{4pt}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{itemize}\setlength\itemsep{9pt}\setlength\labelsep{8pt}
+  \item[\ibul{navy}{\faQuestion}] \textbf{Question Answering}\\
+        {\footnotesize\color{softgray} Answer questions from text or images}
+  \item[\ibul{navymid}{\faProjectDiagram}] \textbf{Natural Language Inference}\\
+        {\footnotesize\color{softgray} Find the logical link between sentences}
+  \item[\ibul{accent}{\faKeyboard}] \textbf{Sentence Completion}\\
+        {\footnotesize\color{softgray} Predict the best sentence ending}
+\end{itemize}
+\column{0.48\textwidth}
+\begin{itemize}\setlength\itemsep{9pt}\setlength\labelsep{8pt}
+  \item[\ibul{navy}{\faBook}] \textbf{Word Sense Disambiguation}\\
+        {\footnotesize\color{softgray} Find what a word means in context}
+  \item[\ibul{navymid}{\faImage}] \textbf{Image Captioning}\\
+        {\footnotesize\color{softgray} Describe an image in natural language}
+  \item[\ibul{accent}{\faBrain}] \textbf{Visual Reasoning}\\
+        {\footnotesize\color{softgray} Understand objects, actions and relations}
+\end{itemize}
+\end{columns}
+
+\vspace{14pt}
+\centering
+\begin{tikzpicture}[pill/.style={rounded corners=9pt, text=white, font=\small\bfseries,
+                                 inner xsep=10pt, inner ysep=5pt}]
+  \node[font=\small\bfseries, text=navy] (f) {\faBullseye\; Focus:};
+  \node[pill, fill=navy, right=8pt of f] (a) {Understanding text};
+  \node[pill, fill=good, right=28pt of a] (b) {Generating text from images};
+  \draw[-{Stealth[length=7pt]}, line width=1.4pt, softgray] (a.east) -- (b.west);
+\end{tikzpicture}
+\end{frame}
+
+% =====================================================================
+\section{Challenges}
+
+\begin{frame}{Challenges}
+\begin{columns}[c]
+\column{0.78\textwidth}
+\begin{itemize}\setlength\itemsep{2pt}\setlength\labelsep{8pt}
+  \item[\ibul{accent}{\faUnlink}] \textbf{Limited Prompt Interaction}\\
+        {\footnotesize\color{softgray} Normal prompts barely interact with the input}
+  \item[\ibul{navymid}{\faSearch}] \textbf{Inefficient Searching}\\
+        {\footnotesize\color{softgray} Finding the best prompt length is slow and costly}
+  \item[\ibul{navy}{\faLink}] \textbf{Visual-Textual Alignment}\\
+        {\footnotesize\color{softgray} Linking image features with Bangla text}
+  \item[\ibul{accent}{\faDatabase}] \textbf{Data Scarcity}\\
+        {\footnotesize\color{softgray} Few labelled Bangla image-caption datasets}
+  \item[\ibul{good}{\faPenNib}] \textbf{Caption Quality}\\
+        {\footnotesize\color{softgray} Bangla captions must be accurate, fluent and on-topic}
+\end{itemize}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Background: Adapting a Large Language Model}
+\section{Relevant Work}
+
+% =====================================================================
+\begin{frame}{Relevant Work}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.45}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\centering\arraybackslash}m{0.6cm} >{\raggedright\arraybackslash}m{5.5cm} >{\centering\arraybackslash}m{1.85cm} >{\raggedright\arraybackslash}m{5.25cm}@{}}
+\rowcolor{navy}
+\textcolor{white}{\textbf{Ref.}} & \textcolor{white}{\textbf{Paper}} & \textcolor{white}{\textbf{Venue}} & \textcolor{white}{\textbf{Key Idea}} \\
+\rowcolor{navylight}
+\reflink{1} & \textbf{All You Need is One: Capsule Prompt Tuning with a Single Vector (CaPT)}\newline
+  {\color{softgray}Liu \textit{et al.}}
+  & \textcolor{navymid}{NeurIPS 2025} & One capsule prompt mixes task-aware and instance-aware information \\
+\reflink{2} & \textbf{DePT: Decomposed Prompt Tuning for Parameter-Efficient Fine-Tuning}\newline
+  {\color{softgray}Shi and Lipani}
+  & \textcolor{navymid}{ICLR 2024} & Splits soft prompts into a short prompt + low-rank matrices for speed \\
+\rowcolor{navylight}
+\reflink{3} & \textbf{A Closer Look at Conditional Prompt Tuning for Vision-Language Models}\newline
+  {\color{softgray}Zhang \textit{et al.}}
+  & \textcolor{navymid}{IJCV 2026} & Class-adaptive dynamic prompts help vision-language models generalise \\
+\reflink{4} & \textbf{PAELLA: Parameter-Efficient Lightweight Language-Agnostic Captioning Model}\newline
+  {\color{softgray}Ramos \textit{et al.}}
+  & \textcolor{navymid}{NAACL Findings 2024} & Lightweight, parameter-efficient captioning for many languages \\
+\rowcolor{navylight}
+\reflink{5} & \textbf{ViPCap: Retrieval Text-Based Visual Prompts for Lightweight Image Captioning}\newline
+  {\color{softgray}Kim \textit{et al.}}
+  & \textcolor{navymid}{AAAI 2025} & Retrieved text becomes visual prompts for efficient captioning \\
+\end{tabular}
+
+\vspace{4pt}
+{\tiny\color{softgray}\faLink\; Click a reference number to open its full citation.}
+\end{frame}
+
+% =====================================================================
+
+\begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) \hyperlink{ref1}{[1]}}
+\noindent{\large\bfseries\color{navy}Background: Adapting a Large Language Model}\par
+{\color{navy!30}\rule{\linewidth}{0.8pt}}
+\vspace{2pt}
 \begin{columns}[c]
-\column{0.42\textwidth}
-\begin{itemize}\setlength\itemsep{5pt}
+\column{0.46\textwidth}
+\small
+\begin{itemize}\setlength\itemsep{4pt}
   \item \textbf{Full fine-tuning} updates \emph{all} weights $\Rightarrow$ costly for every new task.
   \item \textbf{PEFT} freezes the model and trains a \emph{tiny} part.
   \item \textbf{Prompt tuning} (a PEFT family): learn a few vectors (\emph{soft prompts}) and put them in front of the input.
   \item \textbf{Deep prompt tuning} (P-Tuning v2): new prompts at \emph{every} layer.
 \end{itemize}
-\column{0.54\textwidth}
+\column{0.50\textwidth}
 \centering
 \begin{tikzpicture}[x=6.2mm]
   \foreach \i in {0,1,2} \node[ptok] at (\i,0) {$P$};
@@ -155,85 +305,7 @@
 \end{columns}
 \end{frame}
 
-% =====================================================================
-\section{Challenges}
-
-\begin{frame}{Challenges of Soft Prompts}
-\small Despite their success, current soft prompt-based methods have \textbf{two main limitations}:
-\begin{columns}[T]
-\column{0.48\textwidth}
-\begin{itemize}
-  \item \hl{I. Limited Capability}
-  \begin{itemize}\footnotesize\setlength\itemsep{1pt}
-    \item Learn only \textbf{task-aware} guidance, the same for every input.
-    \item Mostly \textbf{attend to each other}, barely to key input tokens.
-    \item So they adapt poorly to \textbf{different inputs}.
-  \end{itemize}
-\end{itemize}
-\column{0.48\textwidth}
-\begin{itemize}
-  \item \hl{II. Inefficient Searching}
-  \begin{itemize}\footnotesize\setlength\itemsep{1pt}
-    \item Best prompt length needs a slow \textbf{grid search}.
-    \item Ends with \textbf{many prompts} $\Rightarrow$ longer input, more training cost.
-    \item Searched prompts may still miss the task; some even \textbf{hurt} accuracy.
-  \end{itemize}
-\end{itemize}
-\end{columns}
-\vspace{6pt}
-\begin{block}{Root cause}
-Task-aware prompts \textbf{lack instance-aware information} $\Rightarrow$ weak attention with the input.
-\end{block}
-\end{frame}
-
-% =====================================================================
-\section{Motivation}
-
-\begin{frame}{Motivation of the Paper}
-\small The two \hl{soft-prompt challenges} lead the authors to ask:\par\vspace{6pt}
-\begin{block}{Q1 \;--\; Capability}
-``Can soft prompts be \textbf{interactive} for improved adaptation to diverse instances?''
-\end{block}
-\vspace{4pt}
-\begin{block}{Q2 \;--\; Efficiency}
-``Is it possible to \textbf{eliminate} the inefficient and time-consuming \textbf{grid searching} of prompt length while preserving informativeness?''
-\end{block}
-\vspace{4pt}
-\begin{exampleblock}{The authors' direction}
-Use \textbf{instance-aware} information that is already available (from the input itself) as part of the prompt,
-with a \textbf{compact, fixed-length} design, so no length search is needed.
-\end{exampleblock}
-\src{Questions quoted from Liu \textit{et al.}, Section 1. Also: attention is known to shape model behaviour, but it is largely unexplored for prompts.}
-\end{frame}
-
-% =====================================================================
-\section{Related Work}
-
-\begin{frame}{Related Work}
-\centering\small
-\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{@{}p{3.1cm}p{4.9cm}p{5.4cm}@{}}
-\toprule
-\textbf{Family} & \textbf{Examples} & \textbf{Limitation} \\
-\midrule
-Reparameterization & LoRA (Hu \textit{et al.}, 2022) & Low-rank matrices in many layers; model-specific code \\
-Adapters & Houlsby \textit{et al.} (2019) & Extra modules inside the model \\
-Soft prompts & Prompt-Tuning, P-Tuning v2, XPrompt, SMoP, DePT & \hl{Task-only}; need \hl{length search} \\
-Instance-aware prompts & M-IDPG, LoPA & Extra networks; search length \emph{and} rank (12--15$\times$ time) \\
-Attention analysis & Attention sinks (StreamingLLM) & Rarely studied for \emph{prompts} \\
-\bottomrule
-\end{tabular}
-
-\vspace{10pt}
-\begin{block}{Where CaPT fits}
-Prompt-based (tiny) + instance-aware (adaptive), but with \textbf{no extra network}.
-\end{block}
-\end{frame}
-
-% =====================================================================
-\section{Methodology}
-
-\begin{frame}{Methodology (Cont'd): Capsule Prompt-Tuning (CaPT)}
+\begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) (Cont'd) \hyperlink{ref1}{[1]}}
 \centering
 {\large This paper introduces \textbf{\color{navy}CaPT}, a new \textbf{prompt-based} learning method for LLMs}
 
@@ -272,103 +344,107 @@ Prompt-based (tiny) + instance-aware (adaptive), but with \textbf{no extra netwo
 \end{tikzpicture}}
 
 \vspace{14pt}
-\src{Content from Liu \textit{et al.} [1], Section 3.}
+\src{Content from Liu \textit{et al.} \reflink{1}, Section 3.}
 \end{frame}
+
+% =====================================================================
+
 
 % \infoline{colour}{icon}{label}{text}: one line with a round icon badge, no box (used on slide 9)
 \newcommand{\infoline}[4]{%
   \tikz[baseline=-0.7ex]\node[circle, fill=#1, text=white, minimum size=6.2mm, inner sep=0pt,
         font=\footnotesize]{#2};\enspace{\color{#1}\bfseries #3:}\ #4\par}
 
-\begin{frame}{Methodology (Cont'd): Preliminary of Deep Prompt-Tuning (P-Tuning v2)}
-\begin{columns}[c]
-% ---------------- left: architecture picture
-\column{0.40\textwidth}
-\centering
-\resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[
-    layer/.style={draw=good, fill=good!10, rounded corners=3pt, line width=0.9pt,
-                  minimum width=2.8cm, minimum height=0.66cm, font=\small},
-    pt/.style={draw=accent, fill=accent!25, rounded corners=1pt, line width=0.7pt,
-               minimum size=4.6mm, inner sep=0pt},
-    it/.style={draw=gray!60, fill=gray!12, rounded corners=1pt, line width=0.6pt,
-               minimum size=4.6mm, inner sep=0pt, font=\tiny},
-    up/.style={-{Stealth[length=2mm]}, line width=0.8pt, draw=softgray}]
-  % input embeddings as a token row
-  \foreach \t [count=\k from 0] in {$x_1$,$x_2$,$x_3$,$\cdots$,$x_n$}
-     \node[it] (x\k) at (-1.1+0.55*\k,-0.05) {\t};
-  \node[font=\scriptsize, text=softgray] at (0,-0.55) {Input embeddings $E$};
-  % frozen layers
-  \node[layer] (L1) at (0,1.2)  {$L_1$};
-  \node[layer] (L2) at (0,2.35) {$L_2$};
-  \node[font=\large, text=good] (dots) at (0,3.15) {$\vdots$};
-  \node[layer] (LN) at (0,3.95) {$L_N$};
-  \foreach \L in {L1,L2,LN}
-     \node[text=good!80, font=\scriptsize] at ([xshift=-3.5mm]\L.east) {\faSnowflake};
-  % prediction
-  \node[fill=navy, text=white, rounded corners=4pt, font=\small\bfseries,
-        minimum width=2.4cm, minimum height=0.6cm] (out) at (0,5.3) {Prediction};
-  \draw[up] (0,0.22) -- (L1);
-  \draw[up] (L1) -- node[right, font=\scriptsize, text=softgray] {$H_1$} (L2);
-  \draw[up] (L2) -- (dots);
-  \draw[up] (dots) -- (LN);
-  \draw[up] (LN) -- node[right, font=\scriptsize, text=softgray] {$H_N$} (out);
-  % one SET of trainable prompts per layer
-  \foreach \L/\y/\lab in {L1/1.2/P_1, L2/2.35/P_2, LN/3.95/P_N}{
-    \foreach \k in {0,1,2} \node[pt] at (-3.25+0.55*\k, \y) {};
-    \node[text=accent, font=\tiny] at (-2.15,\y+0.36) {\faFire};
-    \draw[-{Stealth[length=2mm]}, line width=0.9pt, draw=accent] (-1.92,\y) -- (\L.west);
-    \node[font=\small, text=accent, anchor=east] at (-3.55,\y) {$\lab$};
-  }
-  % brace: N layers
-  \draw[decorate, decoration={brace, amplitude=5pt}, line width=0.8pt, draw=good]
-     (1.95,4.35) -- (1.95,0.8) node[midway, right=6pt, font=\small, text=good, align=left] {$N$\\layers};
-\end{tikzpicture}}
-
-\vspace{3pt}
-{\scriptsize
-\tikz[baseline=-0.6ex]\node[draw=accent, fill=accent!25, rounded corners=1pt, minimum size=2.6mm, inner sep=0pt]{};
-{\color{accent}\faFire\ \textbf{trainable} prompt}\quad
-\tikz[baseline=-0.6ex]\node[draw=good, fill=good!10, rounded corners=1pt, minimum width=4mm, minimum height=2.6mm, inner sep=0pt]{};
-{\color{good}\faSnowflake\ \textbf{frozen} layer}}
-
-% ---------------- right: the four roles + equation
-\column{0.56\textwidth}
-{\setlength{\parskip}{2pt}
-\infoline{navy}{\faBullseye}{Goal}{adapt an LLM to a new task}
-\infoline{accent}{\faFire}{Trainable}{a \emph{set} of prompts ${\color{accent}P_i}$ per layer}
-\infoline{good}{\faSnowflake}{Frozen}{all LLM weights}
-\infoline{navymid}{\faCompass}{Role}{prompts guide the prediction}}
-
-\vspace{4pt}
-\begin{tikzpicture}
-  \node[draw=navy, fill=navylight, rounded corners=6pt, line width=1pt,
-        minimum width=7.2cm, minimum height=2.05cm, inner sep=0pt] (eq) {};
-  % header band
-  \begin{scope}
-    \clip[rounded corners=6pt] (eq.north west) rectangle (eq.south east);
-    \fill[navy] (eq.north west) rectangle ([yshift=-0.58cm]eq.north east);
-  \end{scope}
-  \node[anchor=west, text=white, font=\small\bfseries] at ([xshift=3mm,yshift=-0.29cm]eq.north west)
-       {Transformer layers with prompts};
-  \node[anchor=east, fill=white, text=navy, rounded corners=6pt, inner sep=2pt, font=\scriptsize\bfseries]
-       at ([xshift=-3mm,yshift=-0.29cm]eq.north east) {Eq.~(1)};
-  \node[anchor=north west, font=\normalsize] at ([xshift=4mm,yshift=-0.72cm]eq.north west)
-       {$\begin{aligned}
-          H_1 &= {\color{good}L_1}({\color{accent}P_1},\, E)\\
-          H_i &= {\color{good}L_i}({\color{accent}P_i},\, H_{i-1}), \quad i = 2, \dots, N
-        \end{aligned}$};
-\end{tikzpicture}
-
-\vspace{5pt}
-{\scriptsize
-$P = \{{\color{accent}P_1}, \dots, {\color{accent}P_N}\}$ \quad $N$ = number of layers\\
-$E$ = input embeddings \quad $H_i$ = output of layer $i$}
-\end{columns}
-
-\vspace{6pt}
-\src{Eq.~(1) from Liu \textit{et al.} [1], Sec.~3; Deep Prompt-Tuning formulation of P-Tuning v2 [3].}
-\end{frame}
+% --- slide commented out (P-Tuning v2 preliminary) ---
+% \begin{frame}{Methodology (Cont'd): Preliminary of Deep Prompt-Tuning (P-Tuning v2)}
+% \begin{columns}[c]
+% % ---------------- left: architecture picture
+% \column{0.40\textwidth}
+% \centering
+% \resizebox{\linewidth}{!}{%
+% \begin{tikzpicture}[
+%     layer/.style={draw=good, fill=good!10, rounded corners=3pt, line width=0.9pt,
+%                   minimum width=2.8cm, minimum height=0.66cm, font=\small},
+%     pt/.style={draw=accent, fill=accent!25, rounded corners=1pt, line width=0.7pt,
+%                minimum size=4.6mm, inner sep=0pt},
+%     it/.style={draw=gray!60, fill=gray!12, rounded corners=1pt, line width=0.6pt,
+%                minimum size=4.6mm, inner sep=0pt, font=\tiny},
+%     up/.style={-{Stealth[length=2mm]}, line width=0.8pt, draw=softgray}]
+%   % input embeddings as a token row
+%   \foreach \t [count=\k from 0] in {$x_1$,$x_2$,$x_3$,$\cdots$,$x_n$}
+%      \node[it] (x\k) at (-1.1+0.55*\k,-0.05) {\t};
+%   \node[font=\scriptsize, text=softgray] at (0,-0.55) {Input embeddings $E$};
+%   % frozen layers
+%   \node[layer] (L1) at (0,1.2)  {$L_1$};
+%   \node[layer] (L2) at (0,2.35) {$L_2$};
+%   \node[font=\large, text=good] (dots) at (0,3.15) {$\vdots$};
+%   \node[layer] (LN) at (0,3.95) {$L_N$};
+%   \foreach \L in {L1,L2,LN}
+%      \node[text=good!80, font=\scriptsize] at ([xshift=-3.5mm]\L.east) {\faSnowflake};
+%   % prediction
+%   \node[fill=navy, text=white, rounded corners=4pt, font=\small\bfseries,
+%         minimum width=2.4cm, minimum height=0.6cm] (out) at (0,5.3) {Prediction};
+%   \draw[up] (0,0.22) -- (L1);
+%   \draw[up] (L1) -- node[right, font=\scriptsize, text=softgray] {$H_1$} (L2);
+%   \draw[up] (L2) -- (dots);
+%   \draw[up] (dots) -- (LN);
+%   \draw[up] (LN) -- node[right, font=\scriptsize, text=softgray] {$H_N$} (out);
+%   % one SET of trainable prompts per layer
+%   \foreach \L/\y/\lab in {L1/1.2/P_1, L2/2.35/P_2, LN/3.95/P_N}{
+%     \foreach \k in {0,1,2} \node[pt] at (-3.25+0.55*\k, \y) {};
+%     \node[text=accent, font=\tiny] at (-2.15,\y+0.36) {\faFire};
+%     \draw[-{Stealth[length=2mm]}, line width=0.9pt, draw=accent] (-1.92,\y) -- (\L.west);
+%     \node[font=\small, text=accent, anchor=east] at (-3.55,\y) {$\lab$};
+%   }
+%   % brace: N layers
+%   \draw[decorate, decoration={brace, amplitude=5pt}, line width=0.8pt, draw=good]
+%      (1.95,4.35) -- (1.95,0.8) node[midway, right=6pt, font=\small, text=good, align=left] {$N$\\layers};
+% \end{tikzpicture}}
+%
+% \vspace{3pt}
+% {\scriptsize
+% \tikz[baseline=-0.6ex]\node[draw=accent, fill=accent!25, rounded corners=1pt, minimum size=2.6mm, inner sep=0pt]{};
+% {\color{accent}\faFire\ \textbf{trainable} prompt}\quad
+% \tikz[baseline=-0.6ex]\node[draw=good, fill=good!10, rounded corners=1pt, minimum width=4mm, minimum height=2.6mm, inner sep=0pt]{};
+% {\color{good}\faSnowflake\ \textbf{frozen} layer}}
+%
+% % ---------------- right: the four roles + equation
+% \column{0.56\textwidth}
+% {\setlength{\parskip}{2pt}
+% \infoline{navy}{\faBullseye}{Goal}{adapt an LLM to a new task}
+% \infoline{accent}{\faFire}{Trainable}{a \emph{set} of prompts ${\color{accent}P_i}$ per layer}
+% \infoline{good}{\faSnowflake}{Frozen}{all LLM weights}
+% \infoline{navymid}{\faCompass}{Role}{prompts guide the prediction}}
+%
+% \vspace{4pt}
+% \begin{tikzpicture}
+%   \node[draw=navy, fill=navylight, rounded corners=6pt, line width=1pt,
+%         minimum width=7.2cm, minimum height=2.05cm, inner sep=0pt] (eq) {};
+%   % header band
+%   \begin{scope}
+%     \clip[rounded corners=6pt] (eq.north west) rectangle (eq.south east);
+%     \fill[navy] (eq.north west) rectangle ([yshift=-0.58cm]eq.north east);
+%   \end{scope}
+%   \node[anchor=west, text=white, font=\small\bfseries] at ([xshift=3mm,yshift=-0.29cm]eq.north west)
+%        {Transformer layers with prompts};
+%   \node[anchor=east, fill=white, text=navy, rounded corners=6pt, inner sep=2pt, font=\scriptsize\bfseries]
+%        at ([xshift=-3mm,yshift=-0.29cm]eq.north east) {Eq.~(1)};
+%   \node[anchor=north west, font=\normalsize] at ([xshift=4mm,yshift=-0.72cm]eq.north west)
+%        {$\begin{aligned}
+%           H_1 &= {\color{good}L_1}({\color{accent}P_1},\, E)\\
+%           H_i &= {\color{good}L_i}({\color{accent}P_i},\, H_{i-1}), \quad i = 2, \dots, N
+%         \end{aligned}$};
+% \end{tikzpicture}
+%
+% \vspace{5pt}
+% {\scriptsize
+% $P = \{{\color{accent}P_1}, \dots, {\color{accent}P_N}\}$ \quad $N$ = number of layers\\
+% $E$ = input embeddings \quad $H_i$ = output of layer $i$}
+% \end{columns}
+%
+% \vspace{6pt}
+% \src{Eq.~(1) from Liu \textit{et al.} [1], Sec.~3; Deep Prompt-Tuning formulation of P-Tuning v2 (X.~Liu \textit{et al.}, ACL 2022).}
+% \end{frame}
 
 % colours of the boxes drawn inside the paper's figures
 \definecolor{figblue}{HTML}{0088ED}
@@ -392,20 +468,15 @@ $E$ = input embeddings \quad $H_i$ = output of layer $i$}
     \fill[white, opacity=0.10] ([xshift=-1.1cm,yshift=0.5cm]#1.north east) circle (1.05cm);
   \end{scope}
   \draw[#3, line width=1pt, rounded corners=7pt] (#1.north west) rectangle (#1.south east);
-  % header: numeral badge, label, icon
-  \node[circle, fill=white, text=#3, font=\small\bfseries, minimum size=6.4mm, inner sep=0pt]
-       (#1b) at ([xshift=5.6mm,yshift=-0.41cm]#1.north west) {#4};
-  \node[anchor=west, text=white, font=\normalsize\bfseries] at ([xshift=1.5mm]#1b.east) {Finding #4};
+  % header: label, icon
+  \node[anchor=west, text=white, font=\normalsize\bfseries] at ([xshift=2mm,yshift=-0.41cm]#1.north west) {Finding #4};
   \node[text=white, font=\large] at ([xshift=-5.6mm,yshift=-0.41cm]#1.north east) {#5};
   % body: the finding, as stated in the paper
   \node[anchor=north west, text width=3.9cm, align=left, inner sep=0pt,
         font=\small\bfseries, text=black!85, execute at begin node={\hyphenpenalty=10000}] at ([xshift=2mm,yshift=-1.03cm]#1.north west) {#6};
-  % evidence reference (plain text)
-  \node[anchor=south east, text=#3, inner sep=0pt,
-        font=\scriptsize\itshape] at ([xshift=-2.5mm,yshift=2.5mm]#1.south east) {see #7};
 }
 
-\begin{frame}{Methodology (Cont'd): Key Findings}
+\begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) (Cont'd) \hyperlink{ref1}{[1]}}
 \centering
 \vspace{4pt}
 \begin{tikzpicture}[
@@ -429,192 +500,201 @@ $E$ = input embeddings \quad $H_i$ = output of layer $i$}
 \end{tikzpicture}
 
 \vspace{6pt}
-\src{Finding titles quoted from Liu \textit{et al.} [1], Section 3.1.}
+\src{Finding titles quoted from Liu \textit{et al.} \reflink{1}, Section 3.1.}
 \end{frame}
+
 
 % ---------------------------------------------------------------- Finding I
-\begin{frame}{Finding I: Task-aware Prompts Have Limited Interaction with Input}
-\setbeamerfont{itemize/enumerate body}{size=\small}
-\begin{columns}[T]
-\column{0.53\textwidth}
-{\color{navy}\bfseries Key Observation}
-\begin{itemize}\setlength\itemsep{2pt}
-  \item Soft prompts mainly attend to \textbf{one another}, not to the actual input.
-  \item Regular input tokens strongly attend to important \textbf{structural tokens}:
-        ``sentence'', ``1'', ``:'' (5th--7th positions).
-  \item Soft prompts show only \textbf{weak interaction} with these important tokens.
-\end{itemize}
-
-\column{0.43\textwidth}
-{\color{accent}\bfseries Why Does This Matter?}
-\begin{itemize}\setlength\itemsep{2pt}
-  \item Structural tokens help the model understand \textbf{syntactic and semantic} relationships.
-  \item Soft prompts stay \textbf{detached} from this information: they are \textbf{discarded after each layer}.
-\end{itemize}
-\end{columns}
-
-\vspace{7pt}
-\begin{tikzpicture}
-  \node[draw=good, fill=good!8, rounded corners=5pt, line width=1pt, inner sep=6pt,
-        text width=0.93\linewidth, align=left] (m)
-    {{\color{good}\bfseries Research Motivation}\\[3pt]
-     \small Can adding meaningful, \textbf{instance-aware information} to prompts improve their
-     interaction with input sequences and \textbf{enhance model performance}?};
-\end{tikzpicture}
-
-\src{Content from Liu \textit{et al.} [1], Section 3.1 (Finding I).}
-\end{frame}
-
-\begin{frame}{Finding I: Figure 1 (left)}
-\begin{columns}[c]
-\column{0.50\textwidth}
-\centering
-\includegraphics[height=5.3cm]{figures/fig1_left.png}
-\figcap{Figure 1 (left)}{Attention Analysis on T5-Base.}
-\column{0.46\textwidth}
-{\scriptsize\color{softgray}Darker red = stronger attention, blue = weaker.}
-
-\vspace{8pt}
-\figbox{figblue}\ {\footnotesize\bfseries\color{figblue}Attention to Themselves}\\[2pt]
-{\footnotesize Soft prompts mainly look at \textbf{each other}.}
-
-\vspace{7pt}
-\figbox{figred}\ {\footnotesize\bfseries\color{figred}Subtle Attention to Critical Tokens}\\[2pt]
-{\footnotesize Soft prompts barely look at the key words ``sentence'', ``1'', ``:''.}
-
-\vspace{7pt}
-\figbox{figred}\ {\footnotesize\bfseries\color{figred}Weakly Attended by Input Tokens}\\[2pt]
-{\footnotesize Input words barely look at the \textbf{soft prompts}.}
-
-\vspace{8pt}
-{\footnotesize\color{navy}$\Rightarrow$ \textbf{Soft prompts and input stay disconnected.}}
-\end{columns}
-
-\vspace{6pt}
-\src{Image source: Liu \textit{et al.} [1], Fig.~1 (left), Section 3.1.}
-\end{frame}
-
-% ---------------------------------------------------------------- Finding II
-\begin{frame}{Finding II: Instance-aware Tokens Help without Fine-tuning}
-\setbeamerfont{itemize/enumerate body}{size=\small}
-\begin{columns}[T]
-\column{0.47\textwidth}
-{\color{navy}\bfseries Experiment (T5-Base)}
-\begin{itemize}\setlength\itemsep{1pt}
-  \item Input \textbf{pooled} into 1, 2, 3, 4 or 10 tokens.
-  \item These \textbf{instance-aware tokens} are prepended before the soft prompts at \textbf{each layer}.
-  \item Tested on \textbf{RTE} and \textbf{COPA}, \textbf{no} extra fine-tuning.
-\end{itemize}
-
-\column{0.49\textwidth}
-{\color{accent}\bfseries Key Observations}
-\begin{itemize}\setlength\itemsep{1pt}
-  \item Just \ok{one token} improves test accuracy on both RTE and COPA.
-  \item \hl{More tokens} (2, 3, 4, 10) gradually reduce accuracy, sometimes \textbf{below} the Deep Prompt-Tuning baseline.
-  \item Even simple instance information improves the \textbf{guidance signals}.
-\end{itemize}
-\end{columns}
-
-\vspace{4pt}
-\begin{tikzpicture}
-  \node[draw=good, fill=good!8, rounded corners=5pt, line width=1pt, inner sep=6pt,
-        text width=0.93\linewidth, align=left] (m)
-    {{\color{good}\bfseries Key Finding}\\[3pt]
-     \small More information does \textbf{not} necessarily mean better performance. The effectiveness of
-     guidance signals depends on how well the information \textbf{aligns} with the model's ability to use it.};
-\end{tikzpicture}
-
-\src{Content from Liu \textit{et al.} [1], Section 3.1 (Finding II).}
-\end{frame}
-
-\begin{frame}{Finding II: Figure 2}
-\begin{columns}[c]
-\column{0.54\textwidth}
-\centering
-\includegraphics[width=0.88\linewidth]{figures/fig2_instance_tokens.png}
-\figcap{Figure 2}{Incorporating of instance-aware semantics lifts the model performance during testing without any additional fine-tuning. (0 token indicates the original accuracy with standard soft prompts only.)}
-\column{0.42\textwidth}
-{\scriptsize\color{softgray}0 token = standard Deep Prompt-Tuning (soft prompts only).}
-
-\vspace{8pt}
-{\footnotesize\bfseries\color{good}1 token: accuracy goes up}\\[2pt]
-{\footnotesize RTE $78.3 \to 79.3$, COPA $59.0 \to 63.0$.}
-
-\vspace{7pt}
-{\footnotesize\bfseries\color{accent}2, 3, 4, 10 tokens: accuracy goes down}\\[2pt]
-{\footnotesize Sometimes falls \textbf{below} the baseline.}
-
-\vspace{8pt}
-{\footnotesize\color{navy}$\Rightarrow$ \textbf{One token improves performance; too many can hurt it.}}
-\end{columns}
-
-\vspace{4pt}
-{\centering\colorbox{good!12}{\small\bfseries\color{good}``Quality and relevance of information matter more than quantity.''}\par}
-\src{Image source: Liu \textit{et al.} [1], Fig.~2, Section 3.1.}
-\end{frame}
-
-% ---------------------------------------------------------------- Finding III
-\begin{frame}{Finding III: Instance-aware Tokens Act as an ``Attention Anchor''}
-\setbeamerfont{itemize/enumerate body}{size=\small}
-\begin{columns}[T]
-\column{0.48\textwidth}
-{\color{navy}\bfseries Key Observations}
-\begin{itemize}\setlength\itemsep{1pt}
-  \item Input tokens pay \textbf{more attention} to the instance-aware token.
-  \item The instance-aware token also pays more attention to \textbf{important input tokens}.
-  \item This creates \textbf{stronger connections} between prompts and the actual input.
-\end{itemize}
-
-\column{0.50\textwidth}
-{\color{accent}\bfseries What is an Attention Anchor?}\\[2pt]
-{\small An instance-aware token that helps \textbf{connect prompts} with \textbf{important information} in the input.}
-
-\vspace{4pt}
-{\color{accent}\bfseries Why Is It Important?}
-\begin{itemize}\setlength\itemsep{1pt}
-  \item Helps the model \textbf{focus} on important input information.
-  \item Improves \textbf{interaction} between prompts and input tokens.
-\end{itemize}
-\end{columns}
-
-\vspace{0pt}
-\begin{tikzpicture}
-  \node[draw=good, fill=good!8, rounded corners=5pt, line width=1pt, inner sep=4pt,
-        text width=0.93\linewidth, align=left] (m)
-    {{\color{good}\bfseries Key Takeaway}\\[1pt]
-     \small Adding \textbf{input-aware information} helps prompts interact better with the actual input,
-     which motivates the \textbf{CaPT} method.};
-\end{tikzpicture}
-
-\src{Content from Liu \textit{et al.} [1], Section 3.1 (Finding III).}
-\end{frame}
-
-\begin{frame}{Finding III: Figure 1 (right)}
-\begin{columns}[c]
-\column{0.44\textwidth}
-\figbox{figpurple}\ {\small\bfseries\color{figpurple}1. Input $\to$ Instance-aware token}\\[3pt]
-{\footnotesize Input tokens pay \textbf{more attention} to the instance-aware token ($\bigstar$).}
-
-\vspace{14pt}
-\figbox{figgreen}\ {\small\bfseries\color{figgreen}2. Instance-aware token $\to$ Important input tokens}\\[3pt]
-{\footnotesize The instance-aware token pays more attention to \textbf{important input tokens}.}
-\column{0.52\textwidth}
-\centering
-\includegraphics[height=5.3cm]{figures/fig1_right.png}
-\figcap{Figure 1 (right)}{Attention Analysis on T5-Base.}
-\end{columns}
-
-\vspace{6pt}
-\src{Image source: Liu \textit{et al.} [1], Fig.~1 (right), Section 3.1.}
-\end{frame}
+% --- slides commented out (Findings I-III and figures) ---
+% \begin{frame}{Finding I: Task-aware Prompts Have Limited Interaction with Input}
+% \setbeamerfont{itemize/enumerate body}{size=\small}
+% \begin{columns}[T]
+% \column{0.53\textwidth}
+% {\color{navy}\bfseries Key Observation}
+% \begin{itemize}\setlength\itemsep{2pt}
+%   \item Soft prompts mainly attend to \textbf{one another}, not to the actual input.
+%   \item Regular input tokens strongly attend to important \textbf{structural tokens}:
+%         ``sentence'', ``1'', ``:'' (5th--7th positions).
+%   \item Soft prompts show only \textbf{weak interaction} with these important tokens.
+% \end{itemize}
+%
+% \column{0.43\textwidth}
+% {\color{accent}\bfseries Why Does This Matter?}
+% \begin{itemize}\setlength\itemsep{2pt}
+%   \item Structural tokens help the model understand \textbf{syntactic and semantic} relationships.
+%   \item Soft prompts stay \textbf{detached} from this information: they are \textbf{discarded after each layer}.
+% \end{itemize}
+% \end{columns}
+%
+% \vspace{7pt}
+% \begin{tikzpicture}
+%   \node[draw=good, fill=good!8, rounded corners=5pt, line width=1pt, inner sep=6pt,
+%         text width=0.93\linewidth, align=left] (m)
+%     {{\color{good}\bfseries Research Motivation}\\[3pt]
+%      \small Can adding meaningful, \textbf{instance-aware information} to prompts improve their
+%      interaction with input sequences and \textbf{enhance model performance}?};
+% \end{tikzpicture}
+%
+% \src{Content from Liu \textit{et al.} [1], Section 3.1 (Finding I).}
+% \end{frame}
+%
+% \begin{frame}{Finding I: Figure 1 (left)}
+% \begin{columns}[c]
+% \column{0.50\textwidth}
+% \centering
+% \includegraphics[height=5.3cm]{figures/fig1_left.png}
+% \figcap{Figure 1 (left)}{Attention Analysis on T5-Base.}
+% \column{0.46\textwidth}
+% {\scriptsize\color{softgray}Darker red = stronger attention, blue = weaker.}
+%
+% \vspace{8pt}
+% \figbox{figblue}\ {\footnotesize\bfseries\color{figblue}Attention to Themselves}\\[2pt]
+% {\footnotesize Soft prompts mainly look at \textbf{each other}.}
+%
+% \vspace{7pt}
+% \figbox{figred}\ {\footnotesize\bfseries\color{figred}Subtle Attention to Critical Tokens}\\[2pt]
+% {\footnotesize Soft prompts barely look at the key words ``sentence'', ``1'', ``:''.}
+%
+% \vspace{7pt}
+% \figbox{figred}\ {\footnotesize\bfseries\color{figred}Weakly Attended by Input Tokens}\\[2pt]
+% {\footnotesize Input words barely look at the \textbf{soft prompts}.}
+%
+% \vspace{8pt}
+% {\footnotesize\color{navy}$\Rightarrow$ \textbf{Soft prompts and input stay disconnected.}}
+% \end{columns}
+%
+% \vspace{6pt}
+% \src{Image source: Liu \textit{et al.} [1], Fig.~1 (left), Section 3.1.}
+% \end{frame}
+%
+% % ---------------------------------------------------------------- Finding II
+% \begin{frame}{Finding II: Instance-aware Tokens Help without Fine-tuning}
+% \setbeamerfont{itemize/enumerate body}{size=\small}
+% \begin{columns}[T]
+% \column{0.47\textwidth}
+% {\color{navy}\bfseries Experiment (T5-Base)}
+% \begin{itemize}\setlength\itemsep{1pt}
+%   \item Input \textbf{pooled} into 1, 2, 3, 4 or 10 tokens.
+%   \item These \textbf{instance-aware tokens} are prepended before the soft prompts at \textbf{each layer}.
+%   \item Tested on \textbf{RTE} and \textbf{COPA}, \textbf{no} extra fine-tuning.
+% \end{itemize}
+%
+% \column{0.49\textwidth}
+% {\color{accent}\bfseries Key Observations}
+% \begin{itemize}\setlength\itemsep{1pt}
+%   \item Just \ok{one token} improves test accuracy on both RTE and COPA.
+%   \item \hl{More tokens} (2, 3, 4, 10) gradually reduce accuracy, sometimes \textbf{below} the Deep Prompt-Tuning baseline.
+%   \item Even simple instance information improves the \textbf{guidance signals}.
+% \end{itemize}
+% \end{columns}
+%
+% \vspace{4pt}
+% \begin{tikzpicture}
+%   \node[draw=good, fill=good!8, rounded corners=5pt, line width=1pt, inner sep=6pt,
+%         text width=0.93\linewidth, align=left] (m)
+%     {{\color{good}\bfseries Key Finding}\\[3pt]
+%      \small More information does \textbf{not} necessarily mean better performance. The effectiveness of
+%      guidance signals depends on how well the information \textbf{aligns} with the model's ability to use it.};
+% \end{tikzpicture}
+%
+% \src{Content from Liu \textit{et al.} [1], Section 3.1 (Finding II).}
+% \end{frame}
+%
+% \begin{frame}{Finding II: Figure 2}
+% \begin{columns}[c]
+% \column{0.54\textwidth}
+% \centering
+% \includegraphics[width=0.88\linewidth]{figures/fig2_instance_tokens.png}
+% \figcap{Figure 2}{Incorporating of instance-aware semantics lifts the model performance during testing without any additional fine-tuning. (0 token indicates the original accuracy with standard soft prompts only.)}
+% \column{0.42\textwidth}
+% {\scriptsize\color{softgray}0 token = standard Deep Prompt-Tuning (soft prompts only).}
+%
+% \vspace{8pt}
+% {\footnotesize\bfseries\color{good}1 token: accuracy goes up}\\[2pt]
+% {\footnotesize RTE $78.3 \to 79.3$, COPA $59.0 \to 63.0$.}
+%
+% \vspace{7pt}
+% {\footnotesize\bfseries\color{accent}2, 3, 4, 10 tokens: accuracy goes down}\\[2pt]
+% {\footnotesize Sometimes falls \textbf{below} the baseline.}
+%
+% \vspace{8pt}
+% {\footnotesize\color{navy}$\Rightarrow$ \textbf{One token improves performance; too many can hurt it.}}
+% \end{columns}
+%
+% \vspace{4pt}
+% {\centering\colorbox{good!12}{\small\bfseries\color{good}``Quality and relevance of information matter more than quantity.''}\par}
+% \src{Image source: Liu \textit{et al.} [1], Fig.~2, Section 3.1.}
+% \end{frame}
+%
+% % ---------------------------------------------------------------- Finding III
+% \begin{frame}{Finding III: Instance-aware Tokens Act as an ``Attention Anchor''}
+% \setbeamerfont{itemize/enumerate body}{size=\small}
+% \begin{columns}[T]
+% \column{0.48\textwidth}
+% {\color{navy}\bfseries Key Observations}
+% \begin{itemize}\setlength\itemsep{1pt}
+%   \item Input tokens pay \textbf{more attention} to the instance-aware token.
+%   \item The instance-aware token also pays more attention to \textbf{important input tokens}.
+%   \item This creates \textbf{stronger connections} between prompts and the actual input.
+% \end{itemize}
+%
+% \column{0.50\textwidth}
+% {\color{accent}\bfseries What is an Attention Anchor?}\\[2pt]
+% {\small An instance-aware token that helps \textbf{connect prompts} with \textbf{important information} in the input.}
+%
+% \vspace{4pt}
+% {\color{accent}\bfseries Why Is It Important?}
+% \begin{itemize}\setlength\itemsep{1pt}
+%   \item Helps the model \textbf{focus} on important input information.
+%   \item Improves \textbf{interaction} between prompts and input tokens.
+% \end{itemize}
+% \end{columns}
+%
+% \vspace{0pt}
+% \begin{tikzpicture}
+%   \node[draw=good, fill=good!8, rounded corners=5pt, line width=1pt, inner sep=4pt,
+%         text width=0.93\linewidth, align=left] (m)
+%     {{\color{good}\bfseries Key Takeaway}\\[1pt]
+%      \small Adding \textbf{input-aware information} helps prompts interact better with the actual input,
+%      which motivates the \textbf{CaPT} method.};
+% \end{tikzpicture}
+%
+% \src{Content from Liu \textit{et al.} [1], Section 3.1 (Finding III).}
+% \end{frame}
+%
+% \begin{frame}{Finding III: Figure 1 (right)}
+% \begin{columns}[c]
+% \column{0.44\textwidth}
+% \figbox{figpurple}\ {\small\bfseries\color{figpurple}1. Input $\to$ Instance-aware token}\\[3pt]
+% {\footnotesize Input tokens pay \textbf{more attention} to the instance-aware token ($\bigstar$).}
+%
+% \vspace{14pt}
+% \figbox{figgreen}\ {\small\bfseries\color{figgreen}2. Instance-aware token $\to$ Important input tokens}\\[3pt]
+% {\footnotesize The instance-aware token pays more attention to \textbf{important input tokens}.}
+% \column{0.52\textwidth}
+% \centering
+% \includegraphics[height=5.3cm]{figures/fig1_right.png}
+% \figcap{Figure 1 (right)}{Attention Analysis on T5-Base.}
+% \end{columns}
+%
+% \vspace{6pt}
+% \src{Image source: Liu \textit{et al.} [1], Fig.~1 (right), Section 3.1.}
+% \end{frame}
 
 % ================================================================ Section 3.2: CaPT
-\begin{frame}{Capsule Prompt-Tuning (CaPT): The Core Idea}
+\begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) (Cont'd) \hyperlink{ref1}{[1]}}
 \centering
+\vspace*{2pt}
+\tikz\node[rounded corners=3mm, fill=navylight, draw=navy!40, line width=0.6pt, inner xsep=9pt, inner ysep=4pt, font=\small]
+  {\textcolor{accent}{\bfseries Finding I} $\cdot$ \textcolor{navy}{\bfseries II} $\cdot$ \textcolor{good}{\bfseries III}
+   \;\tikz[baseline=-0.6ex]\draw[-{Stealth[length=2.2mm]}, line width=1pt, navy] (0,0) -- (0.5,0);\;
+   Based on these \textbf{3 key findings}, the \textbf{\color{navy}CaPT} design is proposed};
+
+\vspace{6pt}
 {\small CaPT gives every layer of the LLM \textbf{one small ``capsule'' vector}
 that knows both \textbf{the task} and \textbf{the input}.}
 
-\vspace{10pt}
+\vspace{4pt}
 % ---- hero picture: task + input -> one capsule -> frozen layer
 \begin{tikzpicture}[
     src/.style={rounded corners=5pt, line width=1pt, minimum width=3.3cm, minimum height=1.15cm,
@@ -639,7 +719,7 @@ that knows both \textbf{the task} and \textbf{the input}.}
   \draw[big] (cap) -- node[above, font=\scriptsize, text=navy] {guides} (layer);
 \end{tikzpicture}
 
-\vspace{12pt}
+\vspace{6pt}
 % ---- three simple benefits
 \begin{tikzpicture}[
     feat/.style={rounded corners=5pt, line width=0.9pt,
@@ -648,14 +728,12 @@ that knows both \textbf{the task} and \textbf{the input}.}
   \node[feat, draw=navy, fill=navy!6] (f1) at (0,0)      {\textbf{Tiny}\\[1pt]\footnotesize just 1 vector per layer};
   \node[feat, draw=good, fill=good!6] (f2) at (4.4,0)    {\textbf{Smart}\\[1pt]\footnotesize changes with every input};
   \node[feat, draw=accent, fill=accent!6] (f3) at (8.8,0){\textbf{Simple}\\[1pt]\footnotesize no prompt-length search};
-  \node[badge, fill=navy]   at (f1.north west) {1};
-  \node[badge, fill=good]   at (f2.north west) {2};
-  \node[badge, fill=accent] at (f3.north west) {3};
 \end{tikzpicture}
 
 \vspace{4pt}
-\src{Content from Liu \textit{et al.} [1], Section 3.2.}
+\src{Content from Liu \textit{et al.} \reflink{1}, Section 3.2.}
 \end{frame}
+
 
 % ---- Comparison with conventional soft prompts (kept for later use) ----
 % \begin{columns}[T]
@@ -677,7 +755,7 @@ that knows both \textbf{the task} and \textbf{the input}.}
 %   \end{itemize}}
 % \end{columns}
 
-\begin{frame}{CaPT Architecture}
+\begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) (Cont'd) \hyperlink{ref1}{[1]}}
 \begin{columns}[c]
 \column{0.64\textwidth}
 \centering
@@ -696,134 +774,135 @@ that knows both \textbf{the task} and \textbf{the input}.}
 \end{columns}
 
 \vspace{6pt}
-\src{Image source: Liu \textit{et al.} [1], Fig.~3, Section 3.2.}
+\src{Image source: Liu \textit{et al.} \reflink{1}, Fig.~3, Section 3.2.}
 \end{frame}
 
-\begin{frame}{CaPT Formulation}
-\begin{columns}[c]
-\column{0.50\textwidth}
-\begin{block}{Capsule Prompt-Tuning \hfill Eq.~(2)}
-\vspace{2pt}
-$\displaystyle
-\begin{aligned}
-S^{1} &= {\color{accent}p^{1}} + {\color{good}\mathrm{Mean}}(E)\\
-\underline{S}^{1},\, H^{1} &= {\color{navy}L_{1}}(S^{1},\, E)\\[4pt]
-S^{i} &= {\color{accent}p^{i}} + {\color{good}\mathrm{Mean}}\big(\underline{S}^{i-1} \oplus H^{i-1}\big)\\
-\underline{S}^{i},\, H^{i} &= {\color{navy}L_{i}}(S^{i},\, H^{i-1}), \quad i = 2, \dots, N
-\end{aligned}$
-\vspace{3pt}
-\end{block}
 
-\vspace{2pt}
-{\scriptsize
-\begin{tabular}{@{}ll@{\hspace{8pt}}ll@{}}
-${\color{accent}p^i}$ & learnable capsule & $S^i$ & capsule prompt\\
-$\underline{S}^i$ & processed capsule & $H^i$ & sequence representation\\
-$E$ & input embeddings & $\oplus$ & concatenation
-\end{tabular}}
-
-\column{0.46\textwidth}
-{\color{navy}\bfseries Reading the equation}
-\begin{itemize}\setlength\itemsep{3pt}\small
-  \item \textbf{Layer 1:} capsule = ${\color{accent}p^1}$ + mean of the \textbf{input embeddings} $E$.
-  \item \textbf{Layer $i \ge 2$:} capsule = ${\color{accent}p^i}$ + mean of the \textbf{previous capsule and sequence} outputs.
-  \item The frozen layer ${\color{navy}L_i}$ processes the capsule \textbf{together with} the sequence.
-\end{itemize}
-
-\vspace{4pt}
-{\scriptsize
-\textcolor{accent}{\textbf{red}} = trained\\
-\textcolor{good}{\textbf{green}} = instance-aware, no parameters\\
-\textcolor{navy}{\textbf{navy}} = frozen}
-\end{columns}
-
-\vspace{8pt}
-\src{Eq.~(2) from Liu \textit{et al.} [1], Section 3.2.}
-\end{frame}
-
-\begin{frame}{How One Capsule is Built (per Layer)}
-\centering
-\resizebox{0.88\linewidth}{!}{%
-\begin{tikzpicture}
-  \node[boxgray, text width=2.4cm] (prev) at (0,0) {Previous layer output\\$\underline{S}^{i-1} \oplus H^{i-1}$};
-  \node[box, text width=1.6cm] (mean) at (3.0,0) {Mean\\(no params)};
-  \node[draw=navy, circle, line width=0.9pt, inner sep=1pt, font=\large] (plus) at (5.4,0) {$+$};
-  \node[boxacc, text width=2.2cm] (p) at (5.4,-1.5) {$p^i$: \textbf{1 learnable}\\vector (task)};
-  \node[boxgood, text width=1.8cm] (cap) at (7.5,0) {Capsule $S^i$};
-  \node[box, text width=2.0cm] (layer) at (10.1,0) {Layer $L_i$\\(frozen)};
-  \node[boxgray, text width=1.6cm] (out) at (12.6,0) {$\underline{S}^{i},\ H^{i}$};
-  \draw[arr] (prev) -- (mean);
-  \draw[arr] (mean) -- node[below, font=\tiny] {input} (plus);
-  \draw[arr] (p) -- (plus);
-  \draw[arr] (plus) -- (cap);
-  \draw[arr] (cap) -- (layer);
-  \draw[arr] (layer) -- (out);
-  \draw[arr, draw=softgray] (prev.north) -- ++(0,0.55) -| node[pos=0.25, above, font=\tiny, text=softgray]
-        {input tokens $H^{i-1}$ go in as usual} (layer.north);
-  \draw[arr, draw=softgray] (out.south) -- ++(0,-2.0) -| node[pos=0.25, below, font=\tiny, text=softgray]
-        {next layer: $i \to i+1$} (prev.south);
-\end{tikzpicture}}
-
-\vspace{2pt}
-\begin{columns}[T]
-\column{0.31\textwidth}
-\card[1.25cm]{accent}{Train}{Only ${p^i}$: one vector per layer.}
-\column{0.31\textwidth}
-\card[1.25cm]{good}{Mean}{No parameters; length-invariant.}
-\column{0.31\textwidth}
-\card[1.25cm]{navy}{Adapt}{Follows the input's evolving representations.}
-\end{columns}
-
-\src{Based on Eq.~(2) and Fig.~3 of Liu \textit{et al.} [1], Section 3.2.}
-\end{frame}
-
-\begin{frame}{Why the Capsule Design Works}
-\begin{columns}[T]
-\column{0.48\textwidth}
-{\color{navy}\bfseries Two signals in one vector}
-
-\vspace{6pt}
-\centering
-\begin{tikzpicture}[font=\footnotesize]
-  \node[boxacc, align=center, minimum width=2.5cm, minimum height=1.0cm] (t) at (0,0)
-       {\textbf{Learnable} $p^i$\\task-aware bias};
-  \node[boxgood, align=center, minimum width=2.5cm, minimum height=1.0cm] (s) at (2.9,0)
-       {\textbf{Instance} Mean\\attention anchor};
-  \node[draw=navy, circle, line width=0.9pt, inner sep=1pt, font=\large] (plus) at (1.45,-1.2) {$+$};
-  \node[box, align=center] (c) at (1.45,-2.1) {\textbf{Capsule} $S^i$};
-  \draw[arr] (t.south) |- (plus.west);
-  \draw[arr] (s.south) |- (plus.east);
-  \draw[arr] (plus) -- (c);
-\end{tikzpicture}
-
-\raggedright
-\vspace{6pt}
-{\small Adaptive \textbf{alignment} between instance information and task objectives.}
-
-\column{0.48\textwidth}
-{\color{accent}\bfseries Key properties}
-\begin{itemize}\setlength\itemsep{3pt}\small
-  \item \textbf{Compact:} one prompt vector per layer, not many tokens.
-  \item \textbf{Length-invariant:} mean-based, so no prompt-length grid search.
-  \item \textbf{Flexible injection:} prepend as an extra token \emph{or} add to the hidden state.
-  \item \textbf{Guides attention} toward critical input features (\S4.3).
-\end{itemize}
-\end{columns}
-
-\vspace{4pt}
-{\centering\colorbox{good!12}{\parbox{0.92\linewidth}{\centering\small\bfseries\color{good}Prompt \emph{quality} over \emph{quantity}: robust performance without prompt-tuning overhead.}}\par}
-
-\src{Content from Liu \textit{et al.} [1], Section 3.2.}
-\end{frame}
+% --- slides commented out (CaPT Formulation, How One Capsule is Built, Why the Capsule Design Works) ---
+% \begin{frame}{CaPT Formulation}
+% \begin{columns}[c]
+% \column{0.50\textwidth}
+% \begin{block}{Capsule Prompt-Tuning \hfill Eq.~(2)}
+% \vspace{2pt}
+% $\displaystyle
+% \begin{aligned}
+% S^{1} &= {\color{accent}p^{1}} + {\color{good}\mathrm{Mean}}(E)\\
+% \underline{S}^{1},\, H^{1} &= {\color{navy}L_{1}}(S^{1},\, E)\\[4pt]
+% S^{i} &= {\color{accent}p^{i}} + {\color{good}\mathrm{Mean}}\big(\underline{S}^{i-1} \oplus H^{i-1}\big)\\
+% \underline{S}^{i},\, H^{i} &= {\color{navy}L_{i}}(S^{i},\, H^{i-1}), \quad i = 2, \dots, N
+% \end{aligned}$
+% \vspace{3pt}
+% \end{block}
+%
+% \vspace{2pt}
+% {\scriptsize
+% \begin{tabular}{@{}ll@{\hspace{8pt}}ll@{}}
+% ${\color{accent}p^i}$ & learnable capsule & $S^i$ & capsule prompt\\
+% $\underline{S}^i$ & processed capsule & $H^i$ & sequence representation\\
+% $E$ & input embeddings & $\oplus$ & concatenation
+% \end{tabular}}
+%
+% \column{0.46\textwidth}
+% {\color{navy}\bfseries Reading the equation}
+% \begin{itemize}\setlength\itemsep{3pt}\small
+%   \item \textbf{Layer 1:} capsule = ${\color{accent}p^1}$ + mean of the \textbf{input embeddings} $E$.
+%   \item \textbf{Layer $i \ge 2$:} capsule = ${\color{accent}p^i}$ + mean of the \textbf{previous capsule and sequence} outputs.
+%   \item The frozen layer ${\color{navy}L_i}$ processes the capsule \textbf{together with} the sequence.
+% \end{itemize}
+%
+% \vspace{4pt}
+% {\scriptsize
+% \textcolor{accent}{\textbf{red}} = trained\\
+% \textcolor{good}{\textbf{green}} = instance-aware, no parameters\\
+% \textcolor{navy}{\textbf{navy}} = frozen}
+% \end{columns}
+%
+% \vspace{8pt}
+% \src{Eq.~(2) from Liu \textit{et al.} [1], Section 3.2.}
+% \end{frame}
+%
+% \begin{frame}{How One Capsule is Built (per Layer)}
+% \centering
+% \resizebox{0.88\linewidth}{!}{%
+% \begin{tikzpicture}
+%   \node[boxgray, text width=2.4cm] (prev) at (0,0) {Previous layer output\\$\underline{S}^{i-1} \oplus H^{i-1}$};
+%   \node[box, text width=1.6cm] (mean) at (3.0,0) {Mean\\(no params)};
+%   \node[draw=navy, circle, line width=0.9pt, inner sep=1pt, font=\large] (plus) at (5.4,0) {$+$};
+%   \node[boxacc, text width=2.2cm] (p) at (5.4,-1.5) {$p^i$: \textbf{1 learnable}\\vector (task)};
+%   \node[boxgood, text width=1.8cm] (cap) at (7.5,0) {Capsule $S^i$};
+%   \node[box, text width=2.0cm] (layer) at (10.1,0) {Layer $L_i$\\(frozen)};
+%   \node[boxgray, text width=1.6cm] (out) at (12.6,0) {$\underline{S}^{i},\ H^{i}$};
+%   \draw[arr] (prev) -- (mean);
+%   \draw[arr] (mean) -- node[below, font=\tiny] {input} (plus);
+%   \draw[arr] (p) -- (plus);
+%   \draw[arr] (plus) -- (cap);
+%   \draw[arr] (cap) -- (layer);
+%   \draw[arr] (layer) -- (out);
+%   \draw[arr, draw=softgray] (prev.north) -- ++(0,0.55) -| node[pos=0.25, above, font=\tiny, text=softgray]
+%         {input tokens $H^{i-1}$ go in as usual} (layer.north);
+%   \draw[arr, draw=softgray] (out.south) -- ++(0,-2.0) -| node[pos=0.25, below, font=\tiny, text=softgray]
+%         {next layer: $i \to i+1$} (prev.south);
+% \end{tikzpicture}}
+%
+% \vspace{2pt}
+% \begin{columns}[T]
+% \column{0.31\textwidth}
+% \card[1.25cm]{accent}{Train}{Only ${p^i}$: one vector per layer.}
+% \column{0.31\textwidth}
+% \card[1.25cm]{good}{Mean}{No parameters; length-invariant.}
+% \column{0.31\textwidth}
+% \card[1.25cm]{navy}{Adapt}{Follows the input's evolving representations.}
+% \end{columns}
+%
+% \src{Based on Eq.~(2) and Fig.~3 of Liu \textit{et al.} [1], Section 3.2.}
+% \end{frame}
+%
+% \begin{frame}{Why the Capsule Design Works}
+% \begin{columns}[T]
+% \column{0.48\textwidth}
+% {\color{navy}\bfseries Two signals in one vector}
+%
+% \vspace{6pt}
+% \centering
+% \begin{tikzpicture}[font=\footnotesize]
+%   \node[boxacc, align=center, minimum width=2.5cm, minimum height=1.0cm] (t) at (0,0)
+%        {\textbf{Learnable} $p^i$\\task-aware bias};
+%   \node[boxgood, align=center, minimum width=2.5cm, minimum height=1.0cm] (s) at (2.9,0)
+%        {\textbf{Instance} Mean\\attention anchor};
+%   \node[draw=navy, circle, line width=0.9pt, inner sep=1pt, font=\large] (plus) at (1.45,-1.2) {$+$};
+%   \node[box, align=center] (c) at (1.45,-2.1) {\textbf{Capsule} $S^i$};
+%   \draw[arr] (t.south) |- (plus.west);
+%   \draw[arr] (s.south) |- (plus.east);
+%   \draw[arr] (plus) -- (c);
+% \end{tikzpicture}
+%
+% \raggedright
+% \vspace{6pt}
+% {\small Adaptive \textbf{alignment} between instance information and task objectives.}
+%
+% \column{0.48\textwidth}
+% {\color{accent}\bfseries Key properties}
+% \begin{itemize}\setlength\itemsep{3pt}\small
+%   \item \textbf{Compact:} one prompt vector per layer, not many tokens.
+%   \item \textbf{Length-invariant:} mean-based, so no prompt-length grid search.
+%   \item \textbf{Flexible injection:} prepend as an extra token \emph{or} add to the hidden state.
+%   \item \textbf{Guides attention} toward critical input features (\S4.3).
+% \end{itemize}
+% \end{columns}
+%
+% \vspace{4pt}
+% {\centering\colorbox{good!12}{\parbox{0.92\linewidth}{\centering\small\bfseries\color{good}Prompt \emph{quality} over \emph{quantity}: robust performance without prompt-tuning overhead.}}\par}
+%
+% \src{Content from Liu \textit{et al.} [1], Section 3.2.}
+% \end{frame}
 
 % =====================================================================
-\section{Experiments}
 
 % \chip{colour}{text}: small coloured label
 \newcommand{\chip}[2]{\tikz[baseline=-0.65ex]\node[draw=#1, fill=#1!10, text=#1, rounded corners=2.5pt,
   line width=0.7pt, inner xsep=3pt, inner ysep=2pt, font=\scriptsize\bfseries]{#2};}
 
-\begin{frame}{Experimental Setup}
+\begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) (Cont'd) \hyperlink{ref1}{[1]}}
 \begin{columns}[T]
 % ---------------- datasets
 \column{0.50\textwidth}
@@ -867,8 +946,45 @@ $E$ & input embeddings & $\oplus$ & concatenation
 \end{tikzpicture}
 
 \vspace{2pt}
-\src{Content from Liu \textit{et al.} [1], Section 4.1.}
+\src{Content from Liu \textit{et al.} \reflink{1}, Section 4.1.}
 \end{frame}
+
+\begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) (Cont'd) \hyperlink{ref1}{[1]}}
+\noindent{\large\bfseries\color{navy}Evaluation Metrics}\par
+{\color{navy!30}\rule{\linewidth}{0.8pt}}
+\centering
+
+\vspace{10pt}
+\begin{tikzpicture}[
+    mcard/.style={rounded corners=6pt, line width=1pt, minimum width=2.45cm, minimum height=2.6cm},
+    micon/.style={circle, text=white, font=\large, minimum size=1.0cm, inner sep=0pt},
+    mname/.style={font=\footnotesize\bfseries, align=center},
+    mdesc/.style={font=\scriptsize, text=softgray, align=center, text width=2.3cm, execute at begin node={\hyphenpenalty=10000}},
+    grp/.style={font=\scriptsize\bfseries}]
+  \foreach \x/\c/\i/\n/\d in {
+      0.0/navy/\faBullseye/Accuracy/{Correct answers (\%)},
+      2.9/navy/\faTasks/F1-score/{Precision + recall},
+      6.4/good/\faHourglassHalf/Training Time/{Time to train},
+      9.3/good/\faDatabase/Memory Usage/{GPU memory used}} {
+    \node[mcard, draw=\c, fill=\c!6] (c) at (\x,0) {};
+    \node[micon, fill=\c] at ([yshift=-0.7cm]c.north) {\i};
+    \node[mname, text=\c] at ([yshift=-1.45cm]c.north) {\n};
+    \node[mdesc, anchor=north] at ([yshift=-1.7cm]c.north) {\d};
+  }
+  % group labels
+  \draw[navy!50, line width=0.8pt] (-1.225,1.7) -- (4.125,1.7);
+  \node[grp, text=navy, anchor=south] at (1.45,1.75) {PERFORMANCE};
+  \draw[good!50, line width=0.8pt] (5.175,1.7) -- (10.525,1.7);
+  \node[grp, text=good, anchor=south] at (7.85,1.75) {EFFICIENCY};
+\end{tikzpicture}
+
+\vspace{10pt}
+{\small Measure both \textbf{how good} the outputs are and \textbf{how cheap} the training is.}
+
+\vspace{6pt}
+\src{Based on Liu \textit{et al.} \reflink{1}.}
+\end{frame}
+
 
 % \stattile{colour}{big number}{caption}: stat tile
 \newcommand{\stattile}[3]{\begin{tikzpicture}\node[draw=#1, fill=#1!6, rounded corners=4pt, line width=0.8pt,
@@ -878,384 +994,314 @@ $E$ & input embeddings & $\oplus$ & concatenation
 \newcommand{\numbadge}[2]{\begin{tikzpicture}[baseline=-0.6ex]\node[circle, fill=#1, text=white,
   font=\small\bfseries, inner sep=1.5pt, minimum size=5mm]{#2};\end{tikzpicture}}
 
-\begin{frame}{Main Results: Two Key Observations}
+\begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) (Cont'd) \hyperlink{ref1}{[1]}}
+\noindent{\large\bfseries\color{navy}Key Contribution of the Paper}\par
+{\color{navy!30}\rule{\linewidth}{0.8pt}}\par
+\vspace{1pt}
+{\footnotesize\textbf{CaPT} merges \textbf{\color{accent}task-aware} + \textbf{\color{good}instance-aware} information into \textbf{one capsule prompt} that acts as an
+\textbf{``attention anchor''}: nearly parameter-free, \textbf{no grid search}, state-of-the-art results.\par}
+\vspace{0pt}
 \begin{columns}[T]
 % ---------------- observation 1
 \column{0.56\textwidth}
-\numbadge{navy}{1}\ {\color{navy}\large\bfseries Robust superior performance}
+\numbadge{navy}{1}\ {\color{navy}\normalsize\bfseries Robust superior performance}
 
-\vspace{6pt}
+\vspace{3pt}
 \centering
 \stattile{navy}{99.56\%}{of full fine-tuning\\on \textbf{T5-Base}}\hfill
-\stattile{good}{+0.43\%}{\textbf{above} full fine-tuning\\on \textbf{T5-Large}}\\[6pt]
+\stattile{good}{+0.43\%}{\textbf{above} full fine-tuning\\on \textbf{T5-Large}}\\[3pt]
 \stattile{accent}{+24.44\%}{vs.\ Linear Head\\on \textbf{Llama3.2-1B}}\hfill
 \stattile{accent}{+10.56\%}{vs.\ P-Tuning v2\\on \textbf{Qwen2.5-1.5B}}
 
-\vspace{6pt}
-\raggedright
-{\footnotesize Works on both \chip{navy}{encoder--decoder} and \chip{accent}{decoder-only} models.}
-
 % ---------------- observation 2
 \column{0.40\textwidth}
-\numbadge{good}{2}\ {\color{good}\large\bfseries Extreme efficiency}
+\numbadge{good}{2}\ {\color{good}\normalsize\bfseries Extreme efficiency}
 
-\vspace{6pt}
+\vspace{3pt}
 \centering
 \begin{tikzpicture}
 \node[fill=good, text=white, rounded corners=5pt, minimum width=5.2cm, minimum height=1.55cm]
   {\parbox{5.0cm}{\centering{\LARGE\bfseries $\le$ 0.004\%}\par\vspace{2pt}{\footnotesize trainable parameters on all models\par}}};
 \end{tikzpicture}
 
-\vspace{6pt}
+\vspace{4pt}
 \begin{tikzpicture}
 \node[draw=good, fill=good!6, rounded corners=5pt, line width=0.8pt, minimum width=5.2cm,
   minimum height=0.9cm]
-  {\parbox{5.0cm}{\centering\small\textbf{No grid search} of prompt length\par{\scriptsize (see training time, \S4.4)\par}}};
+  {\parbox{5.0cm}{\centering\small\textbf{No grid search} of prompt length\par}};
 \end{tikzpicture}
 
-\vspace{6pt}
-\raggedright
-{\footnotesize\color{softgray}\textbf{Note:} gains are smaller on decoder-only models, likely due to
-different pre-training objectives and architecture.}
 \end{columns}
 
-\vspace{8pt}
-\src{Content from Liu \textit{et al.} [1], Section 4.2 and Table~1.}
+\vspace{2pt}
+\src{Content from Liu \textit{et al.} \reflink{1}, Section 4.2 and Table~1.}
 \end{frame}
 
-\begin{frame}{Main Results: Average Score on SuperGLUE}
-\begin{columns}[c]
-\column{0.64\textwidth}
-\centering
-\begin{tikzpicture}
-\begin{axis}[cleanplot, ybar, width=\linewidth, height=5.6cm,
-    bar width=8pt, ymin=50, ymax=92, ylabel={Average score},
-    xtick={1,2,3,4}, xticklabels={T5-Base, T5-Large, Llama3.2-1B, Qwen2.5-1.5B},
-    enlarge x limits=0.15,
-    legend style={at={(0.5,1.02)}, anchor=south, legend columns=-1},
-    nodes near coords, nodes near coords style={font=\tiny, rotate=90, anchor=west},
-    every node near coord/.append style={/pgf/number format/fixed, /pgf/number format/precision=1}]
-  \addplot[fill=gray!45, draw=none] coordinates {(1,72.13)(2,78.16)(3,59.07)(4,58.74)};
-  \addplot[fill=navy!65, draw=none] coordinates {(1,76.94)(2,83.79)(3,61.06)(4,61.35)};
-  \addplot[fill=accent, draw=none] coordinates {(1,77.51)(2,84.03)(3,67.51)(4,63.17)};
-  \legend{Prompt-Tuning, P-Tuning v2, CaPT (ours)}
-\end{axis}
-\end{tikzpicture}
-\src{Data from Liu \textit{et al.}, Table~1.}
-\column{0.33\textwidth}
-\small
-\begin{itemize}\setlength\itemsep{5pt}
-  \item \ok{Best} average on all 4 models.
-  \item T5-Large: \textbf{84.03} $>$ full fine-tuning (83.60).
-  \item T5-Base: 99.6\% of full fine-tuning.
-  \item Llama: \textbf{+13.3} points over Linear Head.
-  \item Trains only $\le$ \textbf{0.004\%} of parameters.
-\end{itemize}
-\end{columns}
-\end{frame}
 
-\begin{frame}{Main Results: Full Table}
-\begin{columns}[c]
-\column{0.58\textwidth}
-\centering
-\includegraphics[height=6.1cm]{figures/table1_main_results.png}
-\column{0.38\textwidth}
-\small
-\begin{itemize}\setlength\itemsep{6pt}
-  \item \textbf{Bold} = best, \underline{underline} = second best (excluding full fine-tuning).
-  \item Gains are \hl{smaller on decoder-only} models (Llama, Qwen) than on T5.
-  \item Authors' guess: different pre-training objective and architecture.
-\end{itemize}
-\src{Liu \textit{et al.}, Table~1.}
-\end{columns}
-\end{frame}
-
-\begin{frame}{The ``Attention Anchor'' Effect}
-\centering
-\includegraphics[width=\linewidth]{figures/fig4_attention_anchor.png}
-\src{Liu \textit{et al.}, Fig.~4. T5-Base, averaged over all heads and encoder layers (RTE left, CB right).}
-\vspace{4pt}
-\begin{columns}[T]
-\column{0.47\textwidth}
-\card[1.3cm]{navy}{Capsule looks at key tokens}{Focuses on structural tokens (e.g.\ ``sentence1:'') -- blue boxes.}
-\column{0.47\textwidth}
-\card[1.3cm]{good}{All tokens look at the capsule}{Strong column of attention (yellow). CB: 87.31 $\to$ 94.16.}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Training Time (T5-Base, incl.\ hyper-parameter search)}
-\begin{columns}[c]
-\column{0.58\textwidth}
-\centering
-\begin{tikzpicture}
-\begin{axis}[cleanplot, xbar, width=0.9\linewidth, height=5.0cm, bar width=9pt,
-    xmin=0, xmax=18, xlabel={Relative training time ($\times$)},
-    ytick={1,2,3,4,5}, yticklabels={CaPT (ours), LoPA, M-IDPG, P-Tuning v2, Prompt-Tuning},
-    ymajorgrids=false, xmajorgrids, point meta=x,
-    nodes near coords={\pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}$\times$},
-    nodes near coords style={font=\scriptsize}]
-  \addplot[fill=navy!60, draw=none, bar shift=0pt] coordinates {(14.93,2)(12.58,3)(8.37,4)(8.77,5)};
-  \addplot[fill=accent, draw=none, bar shift=0pt] coordinates {(1.00,1)};
-\end{axis}
-\end{tikzpicture}
-\column{0.38\textwidth}
-\centering\small
-\begin{tabular}{@{}lrr@{}}
-\toprule
-\textbf{Method} & \textbf{Params} & \textbf{Score} \\
-\midrule
-Prompt-Tuning & 0.06\% & 72.13 \\
-P-Tuning v2 & 0.53\% & 76.94 \\
-M-IDPG & 0.47\% & 76.96 \\
-LoPA & 0.44\% & \textbf{77.98} \\
-\textbf{CaPT} & \textbf{0.004\%} & 77.51 \\
-\bottomrule
-\end{tabular}
-\src{Liu \textit{et al.}, Table~2.}
-\vspace{4pt}
-\raggedright\footnotesize \ok{8--15$\times$ faster} with \ok{100$\times$ fewer} parameters; only LoPA is slightly more accurate.
-\end{columns}
-\end{frame}
-
-\begin{frame}{Ablation: Capsule Length and Depth}
-\begin{columns}[T]
-\column{0.48\textwidth}
-\centering
-\begin{tikzpicture}
-\begin{axis}[cleanplot, width=\linewidth, height=4.7cm, title={\footnotesize Length (number of capsules)},
-    xtick={1,...,7}, xticklabels={1,2,3,4,5,10,20}, ymin=56, ymax=81, ylabel={Average score},
-    legend pos=south west, every axis plot/.append style={line width=1pt, mark size=1.8pt}]
-  \addplot[color=navy, mark=*] coordinates {(1,77.51)(2,77.44)(3,73.81)(4,73.85)(5,70.13)(6,70.40)(7,70.35)};
-  \addplot[color=accent, mark=square*] coordinates {(1,67.51)(2,67.49)(3,67.04)(4,65.52)(5,65.97)(6,62.13)(7,59.38)};
-  \legend{T5-Base, Llama3.2-1B}
-\end{axis}
-\end{tikzpicture}
-\par\centering\small\ok{One capsule is best}; 20 capsules: 67.5 $\to$ 59.4.
-\column{0.48\textwidth}
-\centering
-\begin{tikzpicture}
-\begin{axis}[cleanplot, ybar, width=\linewidth, height=4.7cm, title={\footnotesize Depth (which layers get a capsule)},
-    bar width=6pt, ymin=55, ymax=81, xtick={1,...,5},
-    xticklabels={Input, {1st\\half}, {2nd\\half}, Odd, All}, xticklabel style={align=center},
-    enlarge x limits=0.15]
-  \addplot[fill=navy!65, draw=none] coordinates {(1,70.55)(2,73.31)(3,73.67)(4,75.28)(5,77.51)};
-  \addplot[fill=accent, draw=none] coordinates {(1,59.69)(2,63.75)(3,65.08)(4,65.52)(5,67.51)};
-\end{axis}
-\end{tikzpicture}
-\par\centering\small\ok{All layers best}; spread-out (odd) beats one block.
-\end{columns}
-\src{Redrawn from Liu \textit{et al.}, Fig.~6.}
-\end{frame}
-
-\begin{frame}{Ablation: Ways to Combine Task and Instance Information}
-\centering
-\includegraphics[width=0.9\linewidth]{figures/fig5_variants.png}
-\src{Liu \textit{et al.}, Fig.~5. Default design (not shown) = \textbf{Addition}: $S^i = p^i + \mathrm{Mean}(\cdot)$.}
-\vspace{6pt}
-\begin{columns}[c]
-\column{0.42\textwidth}
-\centering\small
-\begin{tabular}{@{}lrr@{}}
-\toprule
-\textbf{Variant} & \textbf{Params} & \textbf{Score} \\
-\midrule
-\textbf{Addition} & \textbf{0.004\%} & 77.51 \\
-Prepending & 0.004\% & 77.44 \\
-Extraction & 0.03\% & 77.21 \\
-Projection & 0.07\% & \textbf{77.64} \\
-\bottomrule
-\end{tabular}
-\column{0.48\textwidth}
-\small
-\begin{itemize}
-  \item All variants work well $\Rightarrow$ the idea is robust.
-  \item Addition: nearly the best score with \ok{17.5$\times$ fewer} params than Projection.
-\end{itemize}
-\end{columns}
-\end{frame}
+% --- slides commented out (Main Results: Average Score ... Ablation: Ways to Combine) ---
+% \begin{frame}{Main Results: Average Score on SuperGLUE}
+% \begin{columns}[c]
+% \column{0.64\textwidth}
+% \centering
+% \begin{tikzpicture}
+% \begin{axis}[cleanplot, ybar, width=\linewidth, height=5.6cm,
+%     bar width=8pt, ymin=50, ymax=92, ylabel={Average score},
+%     xtick={1,2,3,4}, xticklabels={T5-Base, T5-Large, Llama3.2-1B, Qwen2.5-1.5B},
+%     enlarge x limits=0.15,
+%     legend style={at={(0.5,1.02)}, anchor=south, legend columns=-1},
+%     nodes near coords, nodes near coords style={font=\tiny, rotate=90, anchor=west},
+%     every node near coord/.append style={/pgf/number format/fixed, /pgf/number format/precision=1}]
+%   \addplot[fill=gray!45, draw=none] coordinates {(1,72.13)(2,78.16)(3,59.07)(4,58.74)};
+%   \addplot[fill=navy!65, draw=none] coordinates {(1,76.94)(2,83.79)(3,61.06)(4,61.35)};
+%   \addplot[fill=accent, draw=none] coordinates {(1,77.51)(2,84.03)(3,67.51)(4,63.17)};
+%   \legend{Prompt-Tuning, P-Tuning v2, CaPT (ours)}
+% \end{axis}
+% \end{tikzpicture}
+% \src{Data from Liu \textit{et al.}, Table~1.}
+% \column{0.33\textwidth}
+% \small
+% \begin{itemize}\setlength\itemsep{5pt}
+%   \item \ok{Best} average on all 4 models.
+%   \item T5-Large: \textbf{84.03} $>$ full fine-tuning (83.60).
+%   \item T5-Base: 99.6\% of full fine-tuning.
+%   \item Llama: \textbf{+13.3} points over Linear Head.
+%   \item Trains only $\le$ \textbf{0.004\%} of parameters.
+% \end{itemize}
+% \end{columns}
+% \end{frame}
+%
+% \begin{frame}{Main Results: Full Table}
+% \begin{columns}[c]
+% \column{0.58\textwidth}
+% \centering
+% \includegraphics[height=6.1cm]{figures/table1_main_results.png}
+% \column{0.38\textwidth}
+% \small
+% \begin{itemize}\setlength\itemsep{6pt}
+%   \item \textbf{Bold} = best, \underline{underline} = second best (excluding full fine-tuning).
+%   \item Gains are \hl{smaller on decoder-only} models (Llama, Qwen) than on T5.
+%   \item Authors' guess: different pre-training objective and architecture.
+% \end{itemize}
+% \src{Liu \textit{et al.}, Table~1.}
+% \end{columns}
+% \end{frame}
+%
+% \begin{frame}{The ``Attention Anchor'' Effect}
+% \centering
+% \includegraphics[width=\linewidth]{figures/fig4_attention_anchor.png}
+% \src{Liu \textit{et al.}, Fig.~4. T5-Base, averaged over all heads and encoder layers (RTE left, CB right).}
+% \vspace{4pt}
+% \begin{columns}[T]
+% \column{0.47\textwidth}
+% \card[1.3cm]{navy}{Capsule looks at key tokens}{Focuses on structural tokens (e.g.\ ``sentence1:'') -- blue boxes.}
+% \column{0.47\textwidth}
+% \card[1.3cm]{good}{All tokens look at the capsule}{Strong column of attention (yellow). CB: 87.31 $\to$ 94.16.}
+% \end{columns}
+% \end{frame}
+%
+% \begin{frame}{Training Time (T5-Base, incl.\ hyper-parameter search)}
+% \begin{columns}[c]
+% \column{0.58\textwidth}
+% \centering
+% \begin{tikzpicture}
+% \begin{axis}[cleanplot, xbar, width=0.9\linewidth, height=5.0cm, bar width=9pt,
+%     xmin=0, xmax=18, xlabel={Relative training time ($\times$)},
+%     ytick={1,2,3,4,5}, yticklabels={CaPT (ours), LoPA, M-IDPG, P-Tuning v2, Prompt-Tuning},
+%     ymajorgrids=false, xmajorgrids, point meta=x,
+%     nodes near coords={\pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}$\times$},
+%     nodes near coords style={font=\scriptsize}]
+%   \addplot[fill=navy!60, draw=none, bar shift=0pt] coordinates {(14.93,2)(12.58,3)(8.37,4)(8.77,5)};
+%   \addplot[fill=accent, draw=none, bar shift=0pt] coordinates {(1.00,1)};
+% \end{axis}
+% \end{tikzpicture}
+% \column{0.38\textwidth}
+% \centering\small
+% \begin{tabular}{@{}lrr@{}}
+% \toprule
+% \textbf{Method} & \textbf{Params} & \textbf{Score} \\
+% \midrule
+% Prompt-Tuning & 0.06\% & 72.13 \\
+% P-Tuning v2 & 0.53\% & 76.94 \\
+% M-IDPG & 0.47\% & 76.96 \\
+% LoPA & 0.44\% & \textbf{77.98} \\
+% \textbf{CaPT} & \textbf{0.004\%} & 77.51 \\
+% \bottomrule
+% \end{tabular}
+% \src{Liu \textit{et al.}, Table~2.}
+% \vspace{4pt}
+% \raggedright\footnotesize \ok{8--15$\times$ faster} with \ok{100$\times$ fewer} parameters; only LoPA is slightly more accurate.
+% \end{columns}
+% \end{frame}
+%
+% \begin{frame}{Ablation: Capsule Length and Depth}
+% \begin{columns}[T]
+% \column{0.48\textwidth}
+% \centering
+% \begin{tikzpicture}
+% \begin{axis}[cleanplot, width=\linewidth, height=4.7cm, title={\footnotesize Length (number of capsules)},
+%     xtick={1,...,7}, xticklabels={1,2,3,4,5,10,20}, ymin=56, ymax=81, ylabel={Average score},
+%     legend pos=south west, every axis plot/.append style={line width=1pt, mark size=1.8pt}]
+%   \addplot[color=navy, mark=*] coordinates {(1,77.51)(2,77.44)(3,73.81)(4,73.85)(5,70.13)(6,70.40)(7,70.35)};
+%   \addplot[color=accent, mark=square*] coordinates {(1,67.51)(2,67.49)(3,67.04)(4,65.52)(5,65.97)(6,62.13)(7,59.38)};
+%   \legend{T5-Base, Llama3.2-1B}
+% \end{axis}
+% \end{tikzpicture}
+% \par\centering\small\ok{One capsule is best}; 20 capsules: 67.5 $\to$ 59.4.
+% \column{0.48\textwidth}
+% \centering
+% \begin{tikzpicture}
+% \begin{axis}[cleanplot, ybar, width=\linewidth, height=4.7cm, title={\footnotesize Depth (which layers get a capsule)},
+%     bar width=6pt, ymin=55, ymax=81, xtick={1,...,5},
+%     xticklabels={Input, {1st\\half}, {2nd\\half}, Odd, All}, xticklabel style={align=center},
+%     enlarge x limits=0.15]
+%   \addplot[fill=navy!65, draw=none] coordinates {(1,70.55)(2,73.31)(3,73.67)(4,75.28)(5,77.51)};
+%   \addplot[fill=accent, draw=none] coordinates {(1,59.69)(2,63.75)(3,65.08)(4,65.52)(5,67.51)};
+% \end{axis}
+% \end{tikzpicture}
+% \par\centering\small\ok{All layers best}; spread-out (odd) beats one block.
+% \end{columns}
+% \src{Redrawn from Liu \textit{et al.}, Fig.~6.}
+% \end{frame}
+%
+% \begin{frame}{Ablation: Ways to Combine Task and Instance Information}
+% \centering
+% \includegraphics[width=0.9\linewidth]{figures/fig5_variants.png}
+% \src{Liu \textit{et al.}, Fig.~5. Default design (not shown) = \textbf{Addition}: $S^i = p^i + \mathrm{Mean}(\cdot)$.}
+% \vspace{6pt}
+% \begin{columns}[c]
+% \column{0.42\textwidth}
+% \centering\small
+% \begin{tabular}{@{}lrr@{}}
+% \toprule
+% \textbf{Variant} & \textbf{Params} & \textbf{Score} \\
+% \midrule
+% \textbf{Addition} & \textbf{0.004\%} & 77.51 \\
+% Prepending & 0.004\% & 77.44 \\
+% Extraction & 0.03\% & 77.21 \\
+% Projection & 0.07\% & \textbf{77.64} \\
+% \bottomrule
+% \end{tabular}
+% \column{0.48\textwidth}
+% \small
+% \begin{itemize}
+%   \item All variants work well $\Rightarrow$ the idea is robust.
+%   \item Addition: nearly the best score with \ok{17.5$\times$ fewer} params than Projection.
+% \end{itemize}
+% \end{columns}
+% \end{frame}
 
 % =====================================================================
-\section{Contributions}
-
-\begin{frame}{Contributions of the Paper}
-\vspace{4pt}
-\begin{columns}[T]
-\column{0.47\textwidth}
-\card[1.7cm]{navy}{1. New insight}{Task-only soft prompts barely interact with the input; one instance-aware token fixes this.}\\[6pt]
-\card[1.7cm]{navy}{2. ``Attention anchor''}{Identified and visualised a two-way attention role for instance-aware tokens.}
-\column{0.47\textwidth}
-\card[1.7cm]{navy}{3. CaPT method}{One capsule per layer = learnable task vector + input mean. No length search.}\\[6pt]
-\card[1.7cm]{good}{4. Strong results}{Best average on 4 LLMs, $\le$0.004\% params, 8--15$\times$ less training time.}
-\end{columns}
-\end{frame}
 
 % =====================================================================
-\section{Limitations}
 
-\begin{frame}{Limitations: Open Research Gaps}
+\begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) (Cont'd) \hyperlink{ref1}{[1]}}
+\noindent{\large\bfseries\color{navy}Limitations: Open Research Gaps}\par
+{\color{navy!30}\rule{\linewidth}{0.8pt}}\par
+\vspace{6pt}
 \begin{columns}[T]
-\column{0.31\textwidth}
-\card[3.9cm]{accent}{Gap 6: Classification only}{
+\column{0.44\textwidth}
+\card[3.4cm]{accent}{Gap: Classification only}{
 Every task picks a label from a short list.\\[4pt]
 \textbf{Missing:} text generation (e.g.\ translation).\\[4pt]
 \textbf{Why:} most real LLM use is generation.}
-\column{0.31\textwidth}
-\card[3.9cm]{accent}{Gap 9: English only}{
+\column{0.44\textwidth}
+\card[3.4cm]{accent}{Gap: English only}{
 All data is English and in-domain.\\[4pt]
 \textbf{Missing:} other languages, harder test sets.\\[4pt]
 \textbf{Why:} Bangla needs cheap tuning.}
-\column{0.31\textwidth}
-\card[3.9cm]{accent}{Gap 13: No decoder capsule}{
-T5 gets capsules in the \emph{encoder} only.\\[4pt]
-\textbf{Missing:} capsules in the decoder.\\[4pt]
-\textbf{Why:} in generation, the decoder writes the output.}
 \end{columns}
-\vspace{4pt}
-\src{Other open points: only models $\le$ 1.5B, weaker gains on decoder-only models, attention anchor shown only with pictures.}
+\vspace{6pt}
+\src{Based on Liu \textit{et al.} \reflink{1}.}
 \end{frame}
+
+% \rwtable{authors . venue}{system}{dataset}{method}{metrics}{contribution}{gap}: one-paper summary table (slides 17-20)
+\newcommand{\rwtable}[7]{%
+  {\small\color{softgray}#1\par}
+  \vspace{4pt}
+  {\small
+  \renewcommand{\arraystretch}{1.32}
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}m{3.2cm} >{\raggedright\arraybackslash}m{9.6cm}@{}}
+  \rowcolor{navy}
+  \textcolor{white}{\textbf{Parameter}} & \textcolor{white}{\textbf{Description}} \\
+  \rowcolor{navylight}
+  \textbf{\color{navy}System Model} & #2 \\
+  \textbf{\color{navy}Dataset} & #3 \\
+  \rowcolor{navylight}
+  \textbf{\color{navy}Method} & #4 \\
+  \textbf{\color{navy}Evaluation Metrics} & #5 \\
+  \rowcolor{navylight}
+  \textbf{\color{good}Contribution} & #6 \\
+  \rowcolor{accent!10}
+  \textbf{\color{accent}Research Gap} & #7 \\
+  \end{tabular}}}
+
+\begin{frame}{Relevant Work (Cont'd): Decomposed Prompt Tuning (DePT) \hyperlink{ref2}{[2]}}
+\rwtable{Shi and Lipani \;$\cdot$\; ICLR 2024}
+  {Pretrained T5, GPT-2 and Llama-2 architectures}
+  {GLUE, SuperGLUE, MRQA, VQA, MSCOCO and others}
+  {Decomposes soft prompts into shorter prompts and two low-rank matrices.}
+  {Accuracy, F1-score, CIDEr, training time, memory usage}
+  {Saves over 20\% of training time and memory compared with conventional prompt-tuning on T5-Base.}
+  {Additional hyperparameters, sequence-length dependency and no explicit instance-aware capsule design.}
+\end{frame}
+
+\begin{frame}{Relevant Work (Cont'd): Class-adaptive Prompt Tuning (CaPT) \hyperlink{ref3}{[3]}}
+\rwtable{Zhang \textit{et al.} \;$\cdot$\; IJCV 2026}
+  {CLIP, Word2Vec and lightweight Meta-Net}
+  {11 datasets, including ImageNet, OxfordPets, Caltech101 and EuroSAT}
+  {Generates dynamic prompts conditioned on textual class information.}
+  {Base Accuracy, New Accuracy, Harmonic Mean Accuracy}
+  {DeCaPT improves the balance between base-class accuracy and unseen-class generalization.}
+  {Classification-oriented, dependent on class information and not evaluated for image-to-text generation.}
+\end{frame}
+
+\begin{frame}{Relevant Work (Cont'd): PAELLA \hyperlink{ref4}{[4]}}
+\rwtable{Ramos \textit{et al.} \;$\cdot$\; NAACL Findings 2024}
+  {Frozen CLIP vision encoder, mapping network and XGLM multilingual decoder}
+  {COCO, COCO-35L, Crossmodal-3600 (36 languages, including Bangla)}
+  {Retrieval-augmented multilingual image captioning using cross-attention.}
+  {CIDEr, trainable parameters, training data size}
+  {Efficient multilingual caption generation with only 34M trainable parameters.}
+  {Relies on retrieved captions and machine-translated data; lacks capsule-based prompt adaptation.}
+\end{frame}
+
+\begin{frame}{Relevant Work (Cont'd): ViPCap \hyperlink{ref5}{[5]}}
+\rwtable{Kim \textit{et al.} \;$\cdot$\; AAAI 2025}
+  {CLIP vision encoder, visual prompt module and GPT-2 decoder}
+  {MSCOCO, Flickr30k, NoCaps}
+  {Converts retrieved textual information into visual prompts using Gaussian sampling and feature fusion.}
+  {BLEU-4, METEOR, CIDEr, SPICE}
+  {Achieves 122.9 CIDEr on MSCOCO with 14M trainable parameters.}
+  {Depends on external caption retrieval; lacks single-vector capsule prompting and Bangla caption evaluation.}
+\end{frame}
+
+\section{Problem Formulation}
+
+\section{Solution}
+
 
 % =====================================================================
-\section{Proposal}
-
-\begin{frame}{Our Proposal: Seeing Capsules for Bangla}
-\begin{block}{Research question}
-Can a \textbf{single image-aware capsule} improve parameter-efficient \textbf{English $\to$ Bangla} multimodal translation?
-\end{block}
-\vspace{6pt}
-\centering
-\begin{tikzpicture}[node distance=4mm and 14mm]
-  \node[boxacc, text width=4.2cm] (g6) {Gap 6: classification only};
-  \node[boxacc, text width=4.2cm, below=of g6] (g9) {Gap 9: English only};
-  \node[boxacc, text width=4.2cm, below=of g9] (g13) {Gap 13: no decoder capsule};
-  \node[boxgood, text width=6.6cm, right=of g6] (s6) {Generate full Bangla sentences};
-  \node[boxgood, text width=6.6cm, right=of g9] (s9) {Bangla target + harder \emph{challenge} test set};
-  \node[boxgood, text width=6.6cm, right=of g13] (s13) {Add a capsule to every decoder layer};
-  \draw[arr] (g6) -- (s6);
-  \draw[arr] (g9) -- (s9);
-  \draw[arr] (g13) -- (s13);
-  \node[above=1mm of g6, font=\scriptsize\bfseries, text=accent] {Gap};
-  \node[above=1mm of s6, font=\scriptsize\bfseries, text=good] {How we address it};
-\end{tikzpicture}
-\end{frame}
-
-\begin{frame}{Proposed Method}
-\centering
-\resizebox{\linewidth}{!}{%
-\begin{tikzpicture}
-  \node[boxgray, text width=1.7cm] (img) at (0,0.9) {Image\\(region)};
-  \node[boxgray, text width=1.7cm] (cap) at (0,-0.9) {English\\caption};
-  \node[box, text width=1.4cm] (clip) at (2.2,0.9) {CLIP\\(frozen)};
-  \node[boxacc, text width=1.5cm] (lin) at (4.0,0.9) {Linear\\(trainable)\\[1pt]{\tiny $\to$ image token}};
-  \node[box, text width=2.2cm, minimum height=2.6cm] (enc) at (7.3,0) {\textbf{mT5 Encoder}\\(frozen)\\[4pt]+ capsule $c_{\text{enc}}$};
-  \node[box, text width=2.2cm, minimum height=2.6cm] (dec) at (10.1,0) {\textbf{mT5 Decoder}\\(frozen)\\[4pt]+ capsule $c_{\text{dec}}$};
-  \node[boxgood, text width=1.8cm] (out) at (12.8,0) {Bangla\\sentence};
-  \draw[arr] (img) -- (clip);
-  \draw[arr] (clip) -- (lin);
-  \draw[arr] (lin.east) -- (enc.west |- lin.east);
-  \draw[arr] (cap.east) -- node[above, font=\tiny] {text tokens} (enc.west |- cap.east);
-  \draw[arr] (enc) -- (dec);
-  \draw[arr] (dec) -- (out);
-  \node[font=\scriptsize, text=accent] at (7.3,-1.75) {$c_{\text{enc}} = p_{\text{enc}} + \mathrm{mean}(\text{image} + \text{text})$};
-  \node[font=\scriptsize, text=accent] at (10.4,-2.2) {$c_{\text{dec}} = p_{\text{dec}} + \mathrm{mean}(\text{encoder output})$};
-\end{tikzpicture}}
-
-\vspace{8pt}
-\begin{columns}[T]
-\column{0.31\textwidth}\card[1.7cm]{navy}{Image-aware capsule}{The image is one more token, so the capsule sees it.}
-\column{0.31\textwidth}\card[1.7cm]{navy}{Decoder capsule}{Brings text + image to the part that writes Bangla.}
-\column{0.31\textwidth}\card[1.7cm]{navy}{Still tiny}{Masked mean (no padding); mT5 stays frozen.}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Data, Experiments and Metrics}
-\begin{columns}[T]
-\column{0.36\textwidth}
-\textbf{Dataset:} Bengali Visual Genome\\
-\footnotesize English caption + Bangla translation + image region.\\
-Has a \textbf{challenge test set} with ambiguous English words.
-
-\vspace{8pt}
-\normalsize\textbf{Model:} mT5-Base (frozen)\\
-\footnotesize Backup: BanglaT5.
-
-\vspace{8pt}
-\normalsize\textbf{Metrics}\\
-\footnotesize chrF++ (main), BLEU, trainable params, training time. 3 seeds, mean $\pm$ std.
-\column{0.6\textwidth}
-\centering\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}clc@{}}
-\toprule
-\textbf{\#} & \textbf{Setting} & \textbf{Answers} \\
-\midrule
-1 & Frozen mT5 (no training) & lower bound \\
-2 & Prompt-Tuning baseline & baseline \\
-3 & CaPT, text only, encoder only & Gap 6 \\
-4 & + decoder capsule & Gap 13 \\
-5 & + image token & image helps? \\
-6 & Exp.\ 5 with mismatched images & image really used? \\
-7 & Exps.\ 3--6 on challenge set & Gap 9 \\
-\bottomrule
-\end{tabular}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Work Plan (4 Weeks)}
-\centering
-\begin{tikzpicture}[x=2.2cm, y=0.85cm]
-  \foreach \wk in {1,...,4} {
-    \node[font=\footnotesize\bfseries, text=navy] at (\wk+0.5,0.6) {Week \wk};
-    \draw[gray!30] (\wk,0.3) -- (\wk,-4.3);
-  }
-  \draw[gray!30] (5,0.3) -- (5,-4.3);
-  \foreach \yy/\st/\txt/\col in {
-      -0.5/1/{Setup, data, CLIP features, Exp.\ 1--2}/navy,
-      -1.5/2/{Masked mean, decoder capsule (Exp.\ 3--4)}/navy,
-      -2.5/3/{Image token (Exp.\ 5--6)}/good,
-      -3.5/4/{Challenge set (Exp.\ 7), report}/accent} {
-    \node[draw=\col, fill=\col!15, rounded corners=2pt, minimum height=0.6cm,
-          minimum width=2.1cm, anchor=west] at (\st+0.02,\yy) {};
-    \node[anchor=east, font=\footnotesize, align=right, text width=4.4cm] at (0.9,\yy) {\txt};
-  }
-\end{tikzpicture}
-
-\vspace{6pt}
-\small \textbf{Minimum result:} Exps.\ 1--4 alone (CaPT for Bangla generation with a decoder capsule) form a complete study.
-\quad \textbf{Compute:} free Colab / Kaggle GPUs (16 GB).
-\end{frame}
-
-% =====================================================================
-\section{Conclusion}
-
-\begin{frame}{Conclusion}
-\begin{columns}[c]
-\column{0.55\textwidth}
-\begin{itemize}\setlength\itemsep{6pt}
-  \item Soft prompts that know only the \emph{task} miss the \emph{input}.
-  \item CaPT: \textbf{one capsule} = learnable task vector + mean of the input.
-  \item It acts as an \textbf{attention anchor} and gives the best average score with $\le$0.004\% params and no length search.
-  \item Open gaps: only \hl{classification}, only \hl{English}, \hl{no decoder capsule}.
-  \item We propose to close them with image-aware capsules for \ok{English $\to$ Bangla} translation.
-\end{itemize}
-\column{0.4\textwidth}
-\begin{exampleblock}{Take-home message}
-For prompt tuning, \textbf{one well-informed vector} can beat many uninformed ones.
-\end{exampleblock}
-\end{columns}
-\end{frame}
 
 \begin{frame}{References}
 \scriptsize
-\begin{enumerate}\setlength\itemsep{3pt}
-  \item Y.~Liu \textit{et al.} All You Need is One: Capsule Prompt Tuning with a Single Vector. \textit{NeurIPS}, 2025.
-  \item B.~Lester, R.~Al-Rfou, N.~Constant. The Power of Scale for Parameter-Efficient Prompt Tuning. \textit{EMNLP}, 2021.
-  \item X.~Liu \textit{et al.} P-Tuning v2: Prompt Tuning Can Be Comparable to Fine-tuning Across Scales and Tasks. \textit{ACL}, 2022.
-  \item E.~J.~Hu \textit{et al.} LoRA: Low-Rank Adaptation of Large Language Models. \textit{ICLR}, 2022.
-  \item N.~Houlsby \textit{et al.} Parameter-Efficient Transfer Learning for NLP. \textit{ICML}, 2019.
-  \item C.~Raffel \textit{et al.} Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer. \textit{JMLR}, 2020.
-  \item A.~Wang \textit{et al.} SuperGLUE: A Stickier Benchmark for General-Purpose Language Understanding Systems. \textit{NeurIPS}, 2019.
-  \item G.~Xiao \textit{et al.} Efficient Streaming Language Models with Attention Sinks. \textit{ICLR}, 2024.
-\end{enumerate}
+\begin{itemize}\setlength\itemsep{5pt}\setlength\labelwidth{0.7cm}\setlength\leftmargin{0.9cm}
+  \item[\reftarget{1}] Y.~Liu \textit{et al.}, ``All You Need is One: Capsule Prompt Tuning with a Single Vector,''
+        in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2025.
+        \doilink{10.52202/085713-2946}
+  \item[\reftarget{2}] Z.~Shi and A.~Lipani, ``DePT: Decomposed Prompt Tuning for Parameter-Efficient Fine-Tuning,''
+        in \textit{International Conference on Learning Representations (ICLR)}, 2024.
+        \href{https://proceedings.iclr.cc/paper_files/paper/2024/hash/e352b765e625934ce86919995e2371aa-Abstract-Conference.html}{\textcolor{navymid}{[ICLR Proceedings]}}
+  \item[\reftarget{3}] J.~Zhang, S.~Wu, L.~Gao, J.~Song, N.~Sebe, and H.~T.~Shen, ``A Closer Look at Conditional Prompt Tuning
+        for Vision-Language Models,'' \textit{International Journal of Computer Vision (IJCV)}, vol.~134, no.~5, art.~194, 2026.
+        \doilink{10.1007/s11263-026-02759-6}
+  \item[\reftarget{4}] R.~Ramos, E.~Bugliarello, B.~Martins, and D.~Elliott, ``PAELLA: Parameter-Efficient Lightweight
+        Language-Agnostic Captioning Model,'' in \textit{Findings of the Association for Computational Linguistics: NAACL 2024},
+        pp.~3549--3564, 2024. \doilink{10.18653/v1/2024.findings-naacl.225}
+  \item[\reftarget{5}] T.~Kim, S.~Lee, S.-W.~Kim, and D.-J.~Kim, ``ViPCap: Retrieval Text-Based Visual Prompts for Lightweight
+        Image Captioning,'' in \textit{Proceedings of the AAAI Conference on Artificial Intelligence}, vol.~39, no.~4,
+        pp.~4320--4328, 2025. \doilink{10.1609/aaai.v39i4.32454}
+\end{itemize}
 \end{frame}
 
 \begin{frame}[plain]
