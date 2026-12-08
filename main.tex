@@ -5,6 +5,9 @@
 \usepackage{fontawesome5}
 \usepackage{colortbl,array}
 \usetheme{buet}
+% Bangla text (XeTeX native font): \bnL for captions
+\font\bnfontL="[fonts/Nirmala.ttf]:script=beng" at 11.5pt
+\newcommand{\bnL}{\bnfontL}
 
 \title[ViCaPT \;$\cdot$\; CSE 6709]
       {ViCaPT: Vision-Aware Capsule Prompt-Tuning\\for Image-to-Text Generation}
@@ -1214,78 +1217,563 @@ All data is English and in-domain.\\[4pt]
 \src{Based on Liu \textit{et al.} \reflink{1}.}
 \end{frame}
 
-% \rwtable{authors . venue}{system}{dataset}{method}{metrics}{contribution}{gap}: one-paper summary table (slides 17-20)
-\newcommand{\rwtable}[7]{%
-  {\small\color{softgray}#1\par}
-  \vspace{4pt}
-  {\small
-  \renewcommand{\arraystretch}{1.32}
-  \setlength{\tabcolsep}{6pt}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}m{3.2cm} >{\raggedright\arraybackslash}m{9.6cm}@{}}
-  \rowcolor{navy}
-  \textcolor{white}{\textbf{Parameter}} & \textcolor{white}{\textbf{Description}} \\
-  \rowcolor{navylight}
-  \textbf{\color{navy}System Model} & #2 \\
-  \textbf{\color{navy}Dataset} & #3 \\
-  \rowcolor{navylight}
-  \textbf{\color{navy}Method} & #4 \\
-  \textbf{\color{navy}Evaluation Metrics} & #5 \\
-  \rowcolor{navylight}
-  \textbf{\color{good}Contribution} & #6 \\
-  \rowcolor{accent!10}
-  \textbf{\color{accent}Research Gap} & #7 \\
-  \end{tabular}}}
+% =====================================================================
+% Relevant-work summary slides (17-20): one-glance visual layout
+%   METHOD headline  ->  SYSTEM MODEL pipeline band  ->  DATASET | METRICS | verdict
+% =====================================================================
+\tikzset{
+    rwlbl/.style={font=\scriptsize\bfseries, text=softgray, anchor=west, inner sep=0pt},
+    rwico/.style={circle, fill=#1, text=white, minimum size=9mm, inner sep=0pt, font=\normalsize},
+    rwcap/.style={font=\scriptsize, align=center, text=black!80},
+    rwchip/.style={draw=navymid!60, fill=navylight, rounded corners=3pt, inner sep=2.5pt, font=\scriptsize\itshape},
+    rwtk/.style={rounded corners=1.5pt, minimum size=4.4mm, inner sep=0pt},
+    rwflow/.style={-{Stealth[length=2.4mm]}, line width=1.1pt, draw=navy!70}}
 
+% \rwhead[font]{authors . venue}{method sentence}
+\newcommand{\rwhead}[3][\large]{%
+  \node[rwlbl] at (0,0) {METHOD};
+  \node[rwlbl, anchor=east, font=\scriptsize] at (13.9,0) {#2};
+  \node[rwico=navy, minimum size=8mm] at (0.4,-0.66) {\faMagic};
+  \node[anchor=west, font=#1, inner sep=0pt, text width=12.95cm, align=left,
+        execute at begin node={\hyphenpenalty=10000}] at (0.95,-0.66) {#3};
+  \fill[navylight!60, rounded corners=8pt] (0,-1.12) rectangle (13.9,-3.0);
+  \node[rwlbl] at (0.2,-1.36) {SYSTEM MODEL};
+  \node[rwlbl] at (0,-3.35) {DATASET};
+  \draw[gray!30, line width=0.6pt] (3.3,-3.35) -- (3.3,-5.85);
+  \node[rwlbl] at (3.6,-3.35) {EVALUATION METRICS};
+  \draw[gray!30, line width=0.6pt] (7.8,-3.35) -- (7.8,-5.85);}
+
+% \rwbig{number}{unit}{text}: big-number dataset column
+\newcommand{\rwbig}[3]{%
+  \node[anchor=north west, inner sep=0pt, text=navy, font=\fontsize{34}{34}\selectfont\bfseries] (n11) at (0,-3.6) {#1};
+  \node[anchor=south west, inner sep=0pt, font=\normalsize\bfseries, text=navy] at ([xshift=1.5mm,yshift=1mm]n11.south east) {#2};
+  \node[anchor=north west, inner sep=0pt, text width=3.0cm, align=left, font=\footnotesize,
+        execute at begin node={\hyphenpenalty=10000}] at (0,-4.85) {#3};}
+
+% \rwnames{name/.., ...}: dataset column as a list of names
+\newcommand{\rwnames}[2][\small]{%
+  \foreach \n [count=\k from 0] in {#2}
+    \node[anchor=west, inner sep=0pt, font=#1\bfseries, text=navy] at (0,-3.85-0.42*\k)
+         {{\color{navymid!70}\scriptsize\faDatabase}\enspace\n};}
+
+% \rwmetrics{row spacing}{badge size}{letter/text/colour, ...}
+\newcommand{\rwmetrics}[3]{%
+  \foreach \l/\t/\c [count=\k from 0] in {#3}{
+     \node[circle, fill=\c, text=white, minimum size=#2, inner sep=0pt, font=\scriptsize\bfseries]
+          (e\k) at (3.88,-3.9-#1*\k) {\l};
+     \node[anchor=west, font=\footnotesize, inner sep=0pt] at ([xshift=2mm]e\k.east) {\t};}}
+
+% \rwverdict{contribution}{research gap}
+\newcommand{\rwverdict}[2]{%
+  \node[rwico=good, minimum size=7.5mm] at (8.35,-3.72) {\faCheck};
+  \node[anchor=north west, text width=5.05cm, align=left, inner sep=0pt, font=\scriptsize,
+        execute at begin node={\hyphenpenalty=10000}]
+       at (8.85,-3.38) {{\color{good}\small\bfseries Contribution}\\[1pt] #1};
+  \node[rwico=accent, minimum size=7.5mm] at (8.35,-5.22) {\faTimes};
+  \node[anchor=north west, text width=5.05cm, align=left, inner sep=0pt, font=\scriptsize,
+        execute at begin node={\hyphenpenalty=10000}]
+       at (8.85,-4.88) {{\color{accent}\small\bfseries Research Gap}\\[1pt] #2};}
+
+% ---------------------------------------------------------------- [2] DePT
 \begin{frame}{Relevant Work (Cont'd): Decomposed Prompt Tuning (DePT) \hyperlink{ref2}{[2]}}
-\rwtable{Shi and Lipani \;$\cdot$\; ICLR 2024}
-  {Pretrained T5, GPT-2 and Llama-2 architectures}
-  {GLUE, SuperGLUE, MRQA, VQA, MSCOCO and others}
-  {Decomposes soft prompts into shorter prompts and two low-rank matrices.}
-  {Accuracy, F1-score, CIDEr, training time, memory usage}
-  {Saves over 20\% of training time and memory compared with conventional prompt-tuning on T5-Base.}
-  {Additional hyperparameters, sequence-length dependency and no explicit instance-aware capsule design.}
+\centering
+\begin{tikzpicture}
+  \rwhead[\normalsize]{Shi and Lipani \;$\cdot$\; ICLR 2024}
+    {\textbf{\color{navy}Decomposes} soft prompts into \textbf{\color{navy}shorter prompts} and \textbf{\color{navy}two low-rank matrices}.}
+
+  % pipeline: long soft prompt -> shorter prompt + A,B -> pretrained LM
+  \foreach \k in {0,...,5} \node[rwtk, fill=accent!70, minimum size=3.8mm] (p\k) at (0.75+0.44*\k,-1.98) {};
+  \node[rwcap] at (1.85,-2.65) {soft prompt};
+  \draw[rwflow] (3.3,-1.98) -- node[above, font=\scriptsize\itshape, text=navy] {decompose} (4.6,-1.98);
+  \foreach \k in {0,1,2} \node[rwtk, fill=accent!70, minimum size=3.8mm] (s\k) at (5.0+0.44*\k,-1.98) {};
+  \node[rwcap] at (5.44,-2.65) {shorter prompt};
+  \node[font=\Large\bfseries, text=navy] at (6.75,-1.98) {$+$};
+  \node[draw=navymid, fill=navymid!25, minimum width=2.6mm, minimum height=9mm, inner sep=0pt] (A) at (7.5,-1.98) {};
+  \node[font=\tiny\bfseries, text=navymid] at (7.5,-1.98) {$A$};
+  \node[draw=navymid, fill=navymid!25, minimum width=9mm, minimum height=2.6mm, inner sep=0pt] (B) at (8.3,-1.98) {};
+  \node[font=\tiny\bfseries, text=navymid] at (8.3,-1.98) {$B$};
+  \node[rwcap] at (7.9,-2.65) {two low-rank matrices};
+  \node[rwico=navy] (lm) at (11.6,-1.98) {\faBrain};
+  \node[rwcap] at (11.6,-2.68) {pretrained \textbf{T5}, \textbf{GPT-2} \& \textbf{Llama-2}};
+  \draw[rwflow] (9.05,-1.98) -- (lm);
+
+  
+  \rwnames[\footnotesize]{{GLUE, SuperGLUE}, {MRQA, VQA}, MSCOCO, \textit{and others}}
+
+  \rwmetrics{0.46}{4.4mm}{A/Accuracy/navy, F/F1-score/navymid, C/CIDEr/good, T/Training time/accent, M/Memory usage/orange!85!black}
+
+  \rwverdict{Saves \textbf{over 20\% of training time and memory} compared with conventional prompt-tuning on T5-Base.}
+            {Additional hyperparameters, sequence-length dependency and
+             {\color{accent}\textbf{no explicit instance-aware capsule design}}.}
+\end{tikzpicture}
 \end{frame}
 
+% ---------------------------------------------------------------- [3] Class-adaptive Prompt Tuning
 \begin{frame}{Relevant Work (Cont'd): Class-adaptive Prompt Tuning (CaPT) \hyperlink{ref3}{[3]}}
-\rwtable{Zhang \textit{et al.} \;$\cdot$\; IJCV 2026}
-  {CLIP, Word2Vec and lightweight Meta-Net}
-  {11 datasets, including ImageNet, OxfordPets, Caltech101 and EuroSAT}
-  {Generates dynamic prompts conditioned on textual class information.}
-  {Base Accuracy, New Accuracy, Harmonic Mean Accuracy}
-  {DeCaPT improves the balance between base-class accuracy and unseen-class generalization.}
-  {Classification-oriented, dependent on class information and not evaluated for image-to-text generation.}
+\centering
+\begin{tikzpicture}
+  \rwhead{Zhang \textit{et al.} \;$\cdot$\; IJCV 2026}
+    {Generates \textbf{\color{navy}dynamic prompts} conditioned on \textbf{\color{navy}textual class information}.}
+
+  % pipeline: class names -> Word2Vec -> Meta-Net -> dynamic prompts -> CLIP
+  \node[rwchip] at (0.65,-1.98) {cat};
+  \node[rwchip] at (1.4,-1.98)  {dog};
+  \node[rwchip] at (2.2,-1.98)  {car};
+  \node[rwcap] at (1.4,-2.65) {class names (text)};
+  \node[rwico=navymid] (w2v) at (4.1,-1.98) {\faFont};
+  \node[rwcap] at (4.1,-2.65) {\textbf{Word2Vec}};
+  \node[rwico=accent] (mn) at (6.7,-1.98) {\faProjectDiagram};
+  \node[rwcap] at (6.7,-2.65) {lightweight \textbf{Meta-Net}};
+  \foreach \c [count=\k from 0] in {accent, navymid, good, orange!85!black}
+     \node[rwtk, fill=\c] (t\k) at (8.75+0.52*\k,-1.98) {};
+  \node[rwcap] at (9.53,-2.65) {\textbf{dynamic prompts}};
+  \node[rwico=navy] (clip) at (12.5,-1.98) {\faEye};
+  \node[rwcap] at (12.5,-2.65) {\textbf{CLIP}};
+  \draw[rwflow] (2.65,-1.98) -- (w2v);
+  \draw[rwflow] (w2v) -- (mn);
+  \draw[rwflow] (mn) -- (t0.west);
+  \draw[rwflow] (t3.east) -- (clip);
+
+  \rwbig{11}{datasets}{including ImageNet, OxfordPets, Caltech101 and EuroSAT}
+
+  \rwmetrics{0.62}{5.6mm}{B/Base Accuracy/navy, N/New Accuracy/navymid, H/Harmonic Mean Accuracy/good}
+
+  \rwverdict{DeCaPT improves the \textbf{balance} between base-class accuracy and unseen-class generalization.}
+            {Classification-oriented, dependent on class information and
+             {\color{accent}\textbf{not evaluated for image-to-text generation}}.}
+\end{tikzpicture}
 \end{frame}
 
+% ---------------------------------------------------------------- [4] PAELLA
 \begin{frame}{Relevant Work (Cont'd): PAELLA \hyperlink{ref4}{[4]}}
-\rwtable{Ramos \textit{et al.} \;$\cdot$\; NAACL Findings 2024}
-  {Frozen CLIP vision encoder, mapping network and XGLM multilingual decoder}
-  {COCO, COCO-35L, Crossmodal-3600 (36 languages, including Bangla)}
-  {Retrieval-augmented multilingual image captioning using cross-attention.}
-  {CIDEr, trainable parameters, training data size}
-  {Efficient multilingual caption generation with only 34M trainable parameters.}
-  {Relies on retrieved captions and machine-translated data; lacks capsule-based prompt adaptation.}
+\centering
+\begin{tikzpicture}
+  \rwhead[\normalsize]{Ramos \textit{et al.} \;$\cdot$\; NAACL Findings 2024}
+    {\textbf{\color{navy}Retrieval-augmented multilingual} image captioning using \textbf{\color{navy}cross-attention}.}
+
+  % pipeline: image -> frozen CLIP -> mapping network -> XGLM (+ retrieved captions) -> captions
+  \node[rwico=gray!70] (img) at (0.5,-2.1) {\faImage};
+  \node[rwcap] at (0.5,-2.72) {image};
+  \node[rwico=navy] (clip) at (2.85,-2.1) {\faEye};
+  \node[text=white, fill=good, circle, inner sep=1pt, font=\tiny] at ([xshift=3mm,yshift=3mm]clip) {\faSnowflake};
+  \node[rwcap] at (2.85,-2.72) {frozen \textbf{CLIP} vision encoder};
+  \node[rwico=accent] (map) at (5.75,-2.1) {\faProjectDiagram};
+  \node[rwcap] at (5.75,-2.72) {\textbf{mapping network}};
+  \node[rwico=navymid] (xglm) at (8.95,-2.1) {\faLanguage};
+  \node[rwcap] at (8.95,-2.72) {\textbf{XGLM} multilingual decoder};
+  \node[rwchip, font=\scriptsize] (ret) at (8.95,-1.36) {\faSearch\ retrieved captions};
+  \node[rwchip] (o1) at (11.75,-2.1) {en};
+  \node[rwchip] (o2) at (12.4,-2.1)  {bn};
+  \node[rwchip] (o3) at (13.1,-2.1)  {\dots};
+  \node[rwcap] at (12.4,-2.72) {multilingual captions};
+  \draw[rwflow] (img) -- (clip);
+  \draw[rwflow] (clip) -- (map);
+  \draw[rwflow] (map) -- node[above, font=\scriptsize\itshape, text=navy] {cross-attention} (xglm);
+  \draw[rwflow] (ret) -- (xglm);
+  \draw[rwflow] (xglm) -- (o1);
+
+  \rwbig{36}{languages}{COCO, COCO-35L, Crossmodal-3600 (36 languages, {\color{accent}\textbf{including Bangla}})}
+
+  \rwmetrics{0.62}{5.6mm}{C/CIDEr/navy, P/Trainable parameters/navymid, D/Training data size/good}
+
+  \rwverdict{Efficient multilingual caption generation with \textbf{only 34M trainable parameters}.}
+            {Relies on retrieved captions and machine-translated data;
+             {\color{accent}\textbf{lacks capsule-based prompt adaptation}}.}
+\end{tikzpicture}
 \end{frame}
 
+% ---------------------------------------------------------------- [5] ViPCap
 \begin{frame}{Relevant Work (Cont'd): ViPCap \hyperlink{ref5}{[5]}}
-\rwtable{Kim \textit{et al.} \;$\cdot$\; AAAI 2025}
-  {CLIP vision encoder, visual prompt module and GPT-2 decoder}
-  {MSCOCO, Flickr30k, NoCaps}
-  {Converts retrieved textual information into visual prompts using Gaussian sampling and feature fusion.}
-  {BLEU-4, METEOR, CIDEr, SPICE}
-  {Achieves 122.9 CIDEr on MSCOCO with 14M trainable parameters.}
-  {Depends on external caption retrieval; lacks single-vector capsule prompting and Bangla caption evaluation.}
+\centering
+\begin{tikzpicture}
+  \rwhead[\small]{Kim \textit{et al.} \;$\cdot$\; AAAI 2025}
+    {Converts \textbf{\color{navy}retrieved textual information} into \textbf{\color{navy}visual prompts} using \textbf{\color{navy}Gaussian sampling} and \textbf{\color{navy}feature fusion}.}
+
+  % pipeline: image -> CLIP -> visual prompt module (+ retrieved text) -> GPT-2 -> caption
+  \node[rwico=gray!70] (img) at (0.75,-2.1) {\faImage};
+  \node[rwcap] at (0.75,-2.72) {image};
+  \node[rwico=navy] (clip) at (3.3,-2.1) {\faEye};
+  \node[rwcap] at (3.3,-2.72) {\textbf{CLIP} vision encoder};
+  \node[rwico=accent] (vpm) at (6.6,-2.1) {\faMagic};
+  \node[rwcap] at (6.6,-2.72) {\textbf{visual prompt module}};
+  \node[rwchip, font=\scriptsize] (ret) at (6.6,-1.36) {\faSearch\ retrieved text};
+  \node[rwico=navymid] (gpt) at (9.7,-2.1) {\faPenNib};
+  \node[rwcap] at (9.7,-2.72) {\textbf{GPT-2} decoder};
+  \node[rwchip] (cap) at (12.6,-2.1) {``a dog on a sofa''};
+  \node[rwcap] at (12.6,-2.72) {caption};
+  \draw[rwflow] (img) -- (clip);
+  \draw[rwflow] (clip) -- (vpm);
+  \draw[rwflow] (ret) -- (vpm);
+  \draw[rwflow] (vpm) -- node[above, font=\scriptsize\itshape, text=navy] {visual prompts} (gpt);
+  \draw[rwflow] (gpt) -- (cap);
+
+  \rwnames{MSCOCO, Flickr30k, NoCaps}
+
+  \rwmetrics{0.5}{5mm}{B/BLEU-4/navy, M/METEOR/navymid, C/CIDEr/good, S/SPICE/accent}
+
+  \rwverdict{Achieves \textbf{122.9 CIDEr} on MSCOCO with \textbf{14M trainable parameters}.}
+            {Depends on external caption retrieval;
+             {\color{accent}\textbf{lacks single-vector capsule prompting and Bangla caption evaluation}}.}
+\end{tikzpicture}
 \end{frame}
 
 \section{Problem Formulation}
 
+% =====================================================================
+% Problem Formulation / Proposed Solution: shared helpers
+% (content from ViCaPT_Problem_Formulation_and_Solution.pptx)
+\tikzset{
+  pfbadge/.style={circle, fill=white, draw=#1, line width=0.6pt, text=#1, minimum size=3.6mm,
+                  inner sep=0pt, font=\tiny},
+  pfchip/.style={rounded corners=6pt, fill=#1!12, text=#1!80!black, font=\scriptsize\bfseries,
+                 inner xsep=6pt, inner ysep=3pt},
+  pfcell/.style={draw=white, line width=0.8pt, fill=#1, text=white, minimum width=5.6mm,
+                 minimum height=5.6mm, inner sep=0pt, font=\scriptsize\bfseries},
+  pfstep/.style={circle, fill=#1, text=white, minimum size=9.5mm, inner sep=0pt, font=\normalsize}}
+% \pfhead{label}{icon}{headline}: small caps label, right tag and headline sentence
+\newcommand{\pfhead}[3]{%
+  \useasboundingbox (0,0.25) rectangle (13.9,-6.0);
+  \node[rwlbl] at (0,0) {#1};
+  \node[rwlbl, anchor=east, font=\scriptsize\itshape] at (13.9,0) {ViCaPT \,$\cdot$\, proposed research \,$\cdot$\, no experimental results};
+  \node[rwico=navy, minimum size=8mm] at (0.4,-0.66) {#2};
+  \node[anchor=west, font=\large, inner sep=0pt, text width=12.95cm, align=left,
+        execute at begin node={\hyphenpenalty=10000}] at (0.95,-0.66) {#3};}
+% \pfvec{x}{y}{values}{colour}{name}: a vector drawn as a row of coloured cells, centred at (x,y)
+\newcommand{\pfvec}[5]{%
+  \foreach \v [count=\k from -1] in {#3}
+    \node[pfcell=#4] (#5\k) at (#1+0.56*\k,#2) {\v};}
+% \frozen and \trainable: small badges for a component's north-east corner
+\newcommand{\frozen}[1]{\node[pfbadge=navymid] at ($(#1.north east)+(-0.05,-0.05)$) {\faSnowflake};}
+\newcommand{\trainable}[1]{\node[pfbadge=accent] at ($(#1.north east)+(-0.05,-0.05)$) {\faFire};}
+
+% ---------------------------------------------------------------- PF 1: task
+\begin{frame}{Problem Formulation}
+\centering
+\begin{tikzpicture}
+  \pfhead{TASK}{\faCommentDots}
+    {Image-conditioned \textbf{\color{navy}caption generation} in \textbf{\color{navy}English} and \textbf{\color{accent}Bangla}.}
+
+  % input -> model -> output
+  \node[rwlbl] at (0,-1.45) {INPUT};
+  \node[rwico=navy] (img) at (0.9,-2.15) {\faImage};
+  \node[font=\large\bfseries, text=navy] at (1.65,-2.15) {$+$};
+  \node[rwico=accent] (lang) at (2.4,-2.15) {\faLanguage};
+  \node[rwcap] at (1.65,-2.85) {image $\boldsymbol{I}$ and target language $\boldsymbol{\ell}$};
+
+  \node[rwlbl] at (5.35,-1.45) {MODEL};
+  \node[rwico=navymid, minimum size=11mm, font=\Large] (mdl) at (6.95,-2.15) {$\theta$};
+  \node[rwcap] at (6.95,-2.95) {captioning model $P_\theta$};
+
+  \node[rwlbl] at (10.1,-1.45) {OUTPUT};
+  \foreach \t [count=\k from 0] in {y_1, y_2, \cdots, y_T}
+    \node[rwtk, fill=good!80, minimum width=7mm, minimum height=5.5mm, text=white,
+          font=\scriptsize] (y\k) at (10.65+0.85*\k,-2.15) {$\t$};
+  \node[rwcap] at (11.93,-2.85) {caption $Y=(y_1,y_2,\dots,y_T)$};
+  \draw[rwflow] (2.95,-2.15) -- (mdl);
+  \draw[rwflow] (mdl) -- (y0.west);
+
+  % the objective as one equation
+  \fill[navylight!70, rounded corners=8pt] (0,-3.3) rectangle (13.9,-4.75);
+  \node[rwlbl] at (0.2,-3.55) {OBJECTIVE};
+  \node[font=\LARGE, text=navy] at (6.95,-3.75)
+       {$Y^{*} \;=\; \arg\max_{Y}\; P_{\color{navymid}\theta}\big(Y \mid {\color{navy}I},\, {\color{accent}\ell}\big)$};
+  \node[font=\scriptsize, text=black!75] at (6.95,-4.45)
+       {${\color{navy}I} \in \mathbb{R}^{H\times W\times 3}$ \qquad$\cdot$\qquad
+        ${\color{accent}\ell} \in \{\text{English},\ \text{Bangla}\}$ \qquad$\cdot$\qquad
+        ${\color{navymid}\theta}$: model parameters};
+
+  % aim + goal
+  \node[rwico=good, minimum size=7mm, font=\small] at (0.35,-5.3) {\faBullseye};
+  \node[anchor=west, font=\footnotesize, text width=5.0cm, align=left, inner sep=0pt] at (0.85,-5.3)
+       {\textbf{Accurate captions} with\\\textbf{\color{good}minimal trainable parameters}.};
+  \node[rwico=accent, minimum size=7mm, font=\small] at (6.3,-5.3) {\faSearch};
+  \node[anchor=west, font=\footnotesize, text width=7.1cm, align=left, inner sep=0pt] at (6.8,-5.3)
+       {\textbf{Goal:} investigate whether \textbf{\color{accent}compact vision-aware capsules} can guide caption generation.};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------- PF 2: system model
+\begin{frame}{Problem Formulation (Cont'd): Proposed System Model}
+\centering
+\begin{tikzpicture}
+  \pfhead{SYSTEM MODEL}{\faProjectDiagram}
+    {\textbf{\color{navy}Frozen} pretrained backbones with \textbf{\color{accent}compact trainable} guidance.}
+
+  % input image
+  \node[inner sep=0pt, anchor=center] (in) at (1.05,-2.75)
+       {\includegraphics[width=2.1cm]{figures/pf_input_image.jpg}};
+  \node[rwcap] at (1.05,-3.75) {\textbf{Input image}\\[-1pt]RGB};
+
+  % vision encoder, projection, visual tokens
+  \node[rwico=navy] (enc) at (3.1,-2.75) {\faEye};  \frozen{enc}
+  \node[rwcap] at (3.05,-3.75) {\textbf{Vision encoder}\\[-1pt]frozen};
+  \node[rwico=navymid] (proj) at (5.2,-2.75) {\faArrowsAltH};
+  \node[rwcap] at (5.2,-3.75) {\textbf{Projection}\\[-1pt]align embeddings};
+  \foreach \k in {0,1,2}
+    \node[rwtk, fill=navy!70] (v\k) at (6.65+0.45*\k,-2.75) {};
+  \node[rwcap] at (7.1,-3.75) {\textbf{Visual tokens}\\[-1pt]$E_v$};
+
+  % ViCaPT module with the trainable vector from above
+  \node[rounded corners=7pt, fill=accent, text=white, minimum width=2.1cm, minimum height=1.25cm,
+        align=center, font=\small\bfseries] (vic) at (9.25,-2.75) {ViCaPT\\[-1pt]module};
+  \node[pfbadge=accent, minimum size=4.6mm, font=\scriptsize] at ($(vic.north east)+(-0.08,-0.08)$) {\faCapsules};
+  \node[rwtk, fill=orange!85!black, minimum size=5.5mm, text=white, font=\scriptsize] (p) at (9.25,-1.45) {$p^i$};
+  \node[anchor=west, font=\scriptsize, text=accent] at (9.6,-1.45) {\faFire\ \textbf{trainable} task-aware vector};
+  \draw[rwflow, draw=accent] (p) -- (vic);
+  \node[rwcap] at (9.25,-3.75) {\textbf{Capsule injection}\\[-1pt]visual semantics $+\,p^i$};
+
+  % frozen decoder and caption
+  \node[rwico=navy] (dec) at (11.85,-2.75) {\faAlignLeft};  \frozen{dec}
+  \node[rwcap] at (11.95,-3.75) {\textbf{Language decoder}\\[-1pt]frozen\\[-1pt]capsule guided};
+  \node[rwchip, font=\scriptsize\bfseries, text=navy] (en) at (13.55,-2.45) {EN};
+  \node[rwchip, font=\scriptsize\bfseries, text=accent] (bn) at (13.55,-3.05) {BN};
+
+  \draw[rwflow] (in) -- (enc);
+  \draw[rwflow] (enc) -- (proj);
+  \draw[rwflow] (proj) -- (v0.west);
+  \draw[rwflow] (v2.east) -- (vic);
+  \draw[rwflow] (vic) -- (dec);
+  \draw[rwflow] (dec) -- (en.west);
+  \draw[rwflow] (dec) -- (bn.west);
+
+  % legend + note
+  \draw[gray!30, line width=0.6pt] (0,-4.55) -- (13.9,-4.55);
+  \node[anchor=west, font=\scriptsize] at (0,-4.95)
+       {{\color{navymid}\faSnowflake}\ \textbf{frozen} pretrained backbone \qquad
+        {\color{accent}\faFire}\ \textbf{trainable} guidance \qquad
+        {\color{accent}\faCapsules}\ vision-aware capsule};
+  \node[anchor=west, font=\scriptsize\itshape, text=softgray, inner sep=0pt] at (0,-5.45)
+       {Conceptual architecture; backbone, projection training and injection strategy remain to be finalized.};
+  \node[anchor=west, font=\scriptsize\itshape, text=softgray, inner sep=0pt] at (0,-5.8)
+       {Input image: AI-generated illustration.};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------- PF 3: dataset
+\begin{frame}{Problem Formulation (Cont'd): Dataset}
+\centering
+\begin{tikzpicture}
+  \pfhead{DATASET}{\faDatabase}
+    {\textbf{\color{navy}Parallel language annotations} over the \textbf{\color{navy}same image collection}.}
+
+  % hub: shared images
+  \node[rwico=navymid, minimum size=12mm, font=\Large] (hub) at (6.95,-1.9) {\faImages};
+  \node[font=\small\bfseries, text=navymid] at (6.95,-2.85) {Flickr30k images};
+  \node[font=\Huge\bfseries, text=navy] at (6.95,-3.55) {31,783};
+  \node[font=\small, text=black!75] at (6.95,-4.2) {unique images};
+
+  % English branch
+  \node[rwico=navy, font=\small\bfseries] (en) at (2.1,-1.9) {EN};
+  \node[font=\small\bfseries, text=navy] at (2.1,-2.85) {Flickr30k \,$\cdot$\, English};
+  \node[font=\huge\bfseries, text=navy] at (2.1,-3.55) {158,915};
+  \node[font=\scriptsize, text=black!75] at (2.1,-4.2) {captions $\cdot$ 5 human-written per image};
+
+  % Bangla branch
+  \node[rwico=accent, font=\small\bfseries] (bn) at (11.8,-1.9) {BN};
+  \node[font=\small\bfseries, text=accent] at (11.8,-2.85) {BanglaView \,$\cdot$\, Bangla};
+  \node[font=\huge\bfseries, text=accent] at (11.8,-3.55) {158,915};
+  \node[font=\scriptsize, text=black!75] at (11.8,-4.2) {captions $\cdot$ translated and expert-refined};
+
+  \draw[rwflow, draw=navy!70] (hub) -- node[above, font=\scriptsize, text=navy] {English annotations} (en);
+  \draw[rwflow, draw=accent!80] (hub) -- node[above, font=\scriptsize, text=accent] {Bangla annotations} (bn);
+
+  % warning + sources
+  \draw[gray!30, line width=0.6pt] (0,-4.65) -- (13.9,-4.65);
+  \node[rwico=accent, minimum size=6.5mm, font=\scriptsize] at (0.33,-5.08) {\faExclamationTriangle};
+  \node[anchor=west, font=\small] at (0.8,-5.08)
+       {Verify filename alignment; use \textbf{\color{accent}identical image-level splits} to prevent leakage.};
+  \node[anchor=west, font=\tiny, text=softgray] at (0,-5.6)
+       {Sources: Flickr30k, Young \textit{et al.} \reflink{6} \;$\cdot$\; BanglaView, Hossain \& Hasan \reflink{7}};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------- PF 4: example of the problem domain
+\begin{frame}{Problem Formulation (Cont'd): Example of Problem Domain}
+\centering
+\begin{tikzpicture}
+  \useasboundingbox (0,0.25) rectangle (13.9,-6.0);
+  \node[inner sep=0pt, anchor=north west] (pic) at (0,0.1)
+       {\includegraphics[width=6.2cm]{figures/pf_dogs_example.jpg}};
+  \node[anchor=north, font=\scriptsize, text=softgray, align=center] at ($(pic.south)+(0,-0.12)$)
+       {\textbf{\color{black!80}Illustrative input}\\[-1pt]AI-generated illustration $\cdot$ not a dataset sample};
+
+  % visual understanding
+  \node[rwlbl] at (6.9,0) {VISUAL UNDERSTANDING};
+  \foreach \x/\c/\ic/\l/\w in {7.55/navy/\faPaw/OBJECTS/two dogs, 9.95/accent/\faRunning/ACTION/playing,
+                               12.35/good/\faLeaf/CONTEXT/grass}{
+    \node[rwico=\c, minimum size=7mm, font=\small] at (\x,-0.75) {\ic};
+    \node[font=\tiny\bfseries, text=\c] at (\x,-1.32) {\l};
+    \node[font=\normalsize\bfseries, text=\c] at (\x,-1.7) {\w};
+  }
+
+  \draw[rwflow] (9.95,-2.05) -- (9.95,-2.5);
+  \node[rwlbl] at (6.9,-2.75) {FLUENT LANGUAGE GENERATION};
+
+  % English caption
+  \node[rwico=navy, minimum size=7.5mm, font=\scriptsize\bfseries] at (7.25,-3.45) {EN};
+  \node[anchor=west, font=\large] at (7.75,-3.45)
+       {{\color{navy}\textbf{Two dogs}} are {\color{accent}\textbf{playing}} on the {\color{good}\textbf{grass}}.};
+
+  % Bangla caption
+  \node[rwico=accent, minimum size=7.5mm, font=\scriptsize\bfseries] at (7.25,-4.35) {BN};
+  \node[anchor=west] at (7.75,-4.35)
+       {\bnL{\color{navy}দুটি কুকুর} {\color{good}ঘাসের ওপর} {\color{accent}খেলছে}।};
+
+  \node[anchor=west, font=\scriptsize, text=softgray, text width=6.9cm, align=left, inner sep=0pt] at (6.9,-5.25)
+       {The same image must be described with the \textbf{same objects, action and context} in either language.};
+\end{tikzpicture}
+\end{frame}
+
 \section{Solution}
+
+% ---------------------------------------------------------------- PS 1: workflow
+\begin{frame}{Proposed Solution: Workflow}
+\centering
+\begin{tikzpicture}
+  \pfhead{WORKFLOW}{\faCapsules}
+    {\textbf{\color{accent}Image-specific capsule prompts} guide caption generation.}
+
+  \draw[navy!25, line width=2.2pt] (0.85,-2.2) -- (13.05,-2.2);
+  \foreach \ic/\c/\t/\s [count=\k from 1] in {
+      \faImage/navymid/Image input/{Flickr30k / BanglaView},
+      \faEye/navy/Visual extraction/{frozen vision encoder},
+      \faArrowsAltH/navy/Feature alignment/{project visual tokens},
+      \faCompress/navy/Instance representation/{mean pool visual embeddings},
+      \faCapsules/accent/Capsule construction/{add task-aware vector},
+      \faLayerGroup/accent/Layer-wise integration/{inject adaptive capsules},
+      \faPenNib/navy/Caption generation/{autoregressive decoding},
+      \faLanguage/good/Output/{English or Bangla}} {
+    \pgfmathsetmacro{\x}{0.85+1.743*(\k-1)}
+    \node[font=\tiny\bfseries, text=\c] at (\x,-1.45) {0\k};
+    \node[pfstep=\c] at (\x,-2.2) {\ic};
+    \node[font=\fontsize{7}{8}\selectfont\bfseries, text=\c, align=center, text width=1.7cm, inner sep=0pt,
+          execute at begin node={\hyphenpenalty=10000}] at (\x,-3.0) {\t};
+    \node[font=\tiny, text=softgray, align=center, text width=1.6cm, anchor=north, inner sep=0pt,
+          execute at begin node={\hyphenpenalty=10000}] at (\x,-3.35) {\s};
+  }
+
+  % phases
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, navy, line width=0.8pt]
+       (0.3,-3.95) -- (6.6,-3.95) node[midway, below=6pt, font=\scriptsize\bfseries, text=navy]
+       {\faSnowflake\ \ see the image \,(frozen)};
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, accent, line width=0.8pt]
+       (7.15,-3.95) -- (10.08,-3.95) node[midway, below=6pt, font=\scriptsize\bfseries, text=accent]
+       {\faFire\ \ build capsules \,(trainable)};
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, good, line width=0.8pt]
+       (10.62,-3.95) -- (13.6,-3.95) node[midway, below=6pt, font=\scriptsize\bfseries, text=good]
+       {\faPenNib\ \ write the caption};
+
+  \draw[gray!30, line width=0.6pt] (0,-4.85) -- (13.9,-4.85);
+  \node[rwico=accent, minimum size=6.5mm, font=\scriptsize] at (0.33,-5.25) {\faFire};
+  \node[anchor=west, font=\footnotesize, inner sep=0pt, text width=13.1cm, align=left] at (0.8,-5.25)
+       {\textbf{Training:} optimize {\color{accent}\textbf{capsule vectors}} (and any designated projection parameters);
+        keep the {\color{navymid}\textbf{backbone frozen}}.};
+  \node[anchor=west, font=\scriptsize\itshape, text=softgray, inner sep=0pt] at (0,-5.8)
+       {Workflow is conceptual; no results are reported.};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------- PS 2: methodology
+\begin{frame}{Proposed Solution (Cont'd): Vision-aware Capsule Methodology}
+\centering
+\begin{tikzpicture}
+  \pfhead{METHODOLOGY}{\faSitemap}
+    {A candidate extension of the original \textbf{\color{navy}CaPT layer-wise construction} \reflink{1}.}
+
+  % four stages as a ladder: step, name, equation
+  \draw[navy!25, line width=2pt] (0.3,-1.5) -- (0.3,-3.15);
+  \foreach \y/\n/\c/\l/\e in {
+      -1.5/1/navy/Visual extraction/{$V = f_{\text{vision}}(I)$},
+      -2.05/2/navy/Feature alignment/{${\color{navy}E_v} = g(V)$},
+      -2.6/3/accent/First capsule/{$S^{1} = {\color{accent}p^{1}} + \text{Mean}({\color{navy}E_v})$},
+      -3.15/4/accent/Subsequent capsules/{$S^{i} = {\color{accent}p^{i}} + \text{Mean}\big(\hat{S}^{i-1} \oplus {\color{navy}H_v^{i-1}}\big)$}}{
+    \node[pfstep=\c, minimum size=5.5mm, font=\scriptsize\bfseries] at (0.3,\y) {\n};
+    \node[anchor=west, font=\footnotesize\bfseries, text=\c] at (0.8,\y) {\l};
+    \node[anchor=west, font=\large] at (4.3,\y) {\e};
+  }
+  \draw[-{Stealth[length=2mm]}, accent, line width=0.9pt]
+       (10.6,-3.15) .. controls (11.6,-3.15) and (11.6,-2.6) .. (10.6,-2.6);
+  \node[anchor=west, font=\scriptsize, text=accent, align=left] at (11.45,-2.88)
+       {repeated for every layer\\[-1pt]$i = 2, \dots, L$};
+
+  % likelihood
+  \fill[navylight!70, rounded corners=8pt] (0,-3.6) rectangle (13.9,-4.45);
+  \node[rwlbl] at (0.2,-4.02) {CAPTION LIKELIHOOD};
+  \node[font=\Large, text=navy] at (8.0,-4.02)
+       {$P(Y \mid I,\ell) \;=\; \prod_{t} P\big(y_t \mid y_{<t},\, I,\, \ell\big)$};
+
+  % legend
+  \node[anchor=west, font=\scriptsize] at (0,-4.85)
+       {${\color{accent}p^{i}}$: \textbf{trainable} vector \quad$\cdot$\quad
+        $\hat{S}$: processed capsule \quad$\cdot$\quad
+        ${\color{navy}H_v}$: visual states \quad$\cdot$\quad
+        $\oplus$: concatenation};
+  \node[rwico=accent, minimum size=5.5mm, font=\tiny] at (0.28,-5.4) {\faExclamationTriangle};
+  \node[anchor=west, font=\scriptsize] at (0.7,-5.4)
+       {Avoid \textbf{\color{accent}future-caption leakage}: capsules may only use the image and already-generated tokens.};
+  \node[anchor=east, font=\tiny, text=softgray] at (13.9,-5.85)
+       {Adapted from CaPT, Liu \textit{et al.} \reflink{1}, Section 3.2.};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------- PS 3: worked example
+\begin{frame}{Proposed Solution (Cont'd): Example of How ViCaPT Works}
+\centering
+\begin{tikzpicture}
+  \pfhead{WORKED EXAMPLE}{\faCalculator}
+    {Hypothetical \textbf{\color{navy}3-dimensional} embeddings illustrate capsule construction.}
+
+  % image
+  \node[inner sep=0pt] (img) at (1.05,-2.45) {\includegraphics[width=2.1cm]{figures/pf_illustrative.jpg}};
+  \node[rwcap, font=\tiny, text=softgray] at (1.05,-3.4) {illustrative image};
+
+  % 1. visual embeddings
+  \node[font=\scriptsize\bfseries, text=navy] at (3.75,-1.45) {1 \; Visual embeddings};
+  \pfvec{3.75}{-1.95}{1,2,3}{navy!80}{a}
+  \pfvec{3.75}{-2.51}{3,4,5}{navymid!85}{b}
+  \pfvec{3.75}{-3.07}{2,3,4}{navy!60}{c}
+  % 2. mean pooling
+  \node[font=\scriptsize\bfseries, text=navy] at (6.75,-1.45) {2 \; Mean pooling};
+  \pfvec{6.75}{-2.51}{2,3,4}{navy}{m}
+  % 3. add task vector
+  \node[font=\scriptsize\bfseries, text=accent] at (9.45,-1.45) {3 \; Add task vector};
+  \pfvec{9.45}{-1.95}{2,3,4}{navy}{q}
+  \node[font=\large\bfseries, text=accent] at (9.45,-2.51) {$+$};
+  \pfvec{9.45}{-3.07}{0.5,1,0.5}{orange!85!black}{t}
+  \node[font=\tiny, text=orange!85!black, anchor=north] at (9.45,-3.35) {trainable task vector};
+  % capsule
+  \node[font=\scriptsize\bfseries, text=accent, align=center] at (12.6,-1.5) {\faCapsules\ Vision-aware\\[-1pt]capsule};
+  \draw[accent, line width=1.2pt, rounded corners=9pt, fill=accent!8] (11.55,-2.05) rectangle (13.65,-2.97);
+  \pfvec{12.6}{-2.51}{2.5,4,4.5}{accent}{s}
+
+  \draw[rwflow] (img) -- (b-1.west);
+  \draw[rwflow] (b1.east) -- node[above, font=\tiny, text=navy] {mean} (m-1.west);
+  \draw[rwflow] (m1.east) -- (q-1.west);
+  \draw[rwflow] (q1.east) -- node[above, font=\tiny, text=accent] {sum} (11.5,-2.51);
+
+  % capsule -> decoder -> captions (U-turn)
+  \draw[rwflow] (12.6,-3.0) -- (12.6,-4.1);
+  \node[rwico=navy] (dec) at (12.6,-4.6) {\faAlignLeft};
+  \node[rwcap] at (12.6,-5.35) {\textbf{Language decoder}\\[-1pt]conditioned on image tokens};
+  \draw[rwflow] (dec) -- (10.2,-4.6);
+  \node[rwlbl] at (3.1,-3.75) {GENERATED CAPTION};
+  \node[rwico=navy, minimum size=6.5mm, font=\tiny\bfseries] at (3.4,-4.3) {EN};
+  \node[anchor=west, font=\large] at (3.85,-4.3) {A dog is running on the grass.};
+  \node[rwico=accent, minimum size=6.5mm, font=\tiny\bfseries] at (3.4,-5.0) {BN};
+  \node[anchor=west] at (3.85,-5.0) {\bnL একটি কুকুর ঘাসের ওপর দৌড়াচ্ছে।};
+
+  \node[anchor=west, font=\scriptsize\itshape, text=softgray] at (0,-5.75)
+       {Illustrative arithmetic and captions only; not actual model output. Image: AI-generated illustration.};
+\end{tikzpicture}
+\end{frame}
+
 
 
 % =====================================================================
 
 \begin{frame}{References}
 \scriptsize
-\begin{itemize}\setlength\itemsep{5pt}\setlength\labelwidth{0.7cm}\setlength\leftmargin{0.9cm}
+\begin{itemize}\setlength\itemsep{2pt}\setlength\labelwidth{0.7cm}\setlength\leftmargin{0.9cm}
   \item[\reftarget{1}] Y.~Liu \textit{et al.}, ``All You Need is One: Capsule Prompt Tuning with a Single Vector,''
         in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2025.
         \doilink{10.52202/085713-2946}
@@ -1301,6 +1789,11 @@ All data is English and in-domain.\\[4pt]
   \item[\reftarget{5}] T.~Kim, S.~Lee, S.-W.~Kim, and D.-J.~Kim, ``ViPCap: Retrieval Text-Based Visual Prompts for Lightweight
         Image Captioning,'' in \textit{Proceedings of the AAAI Conference on Artificial Intelligence}, vol.~39, no.~4,
         pp.~4320--4328, 2025. \doilink{10.1609/aaai.v39i4.32454}
+  \item[\reftarget{6}] P.~Young, A.~Lai, M.~Hodosh, and J.~Hockenmaier, ``From Image Descriptions to Visual Denotations:
+        New Similarity Metrics for Semantic Inference over Event Descriptions,'' \textit{Transactions of the ACL}, vol.~2,
+        pp.~67--78, 2014. \href{https://doi.org/10.1162/tacl_a_00166}{\textcolor{navymid}{doi:\,10.1162/tacl\_a\_00166}}
+  \item[\reftarget{7}] Hossain and Hasan, ``BanglaView'' Bangla image-caption dataset, \textit{Mendeley Data}, 2023.
+        \doilink{10.17632/rrv8pbxrxv.1}
 \end{itemize}
 \end{frame}
 
