@@ -5,6 +5,11 @@
 \usepackage{fontawesome5}
 \usepackage{colortbl,array}
 \usetheme{buet}
+% Outline phase colours: one blue hue, light -> dark (context -> literature -> our work)
+\definecolor{octx}{HTML}{6F8FB8}
+\definecolor{olit}{HTML}{3A5F8F}
+\definecolor{oour}{HTML}{14284B}
+\definecolor{otrn}{HTML}{1F78D1}% bright blue: trainable / highlighted parts
 % Bangla text (XeTeX native font): \bnL for captions
 \font\bnfontL="[fonts/Nirmala.ttf]:script=beng" at 11.5pt
 \newcommand{\bnL}{\bnfontL}
@@ -82,40 +87,44 @@
 \begin{frame}{Outline}
 \centering
 \vspace*{0.2cm}
+\makebox[\textwidth][c]{%
 \begin{tikzpicture}[
     stop/.style={circle, draw=white, line width=1.2pt, text=white, font=\small\bfseries,
                  minimum size=0.7cm, inner sep=0pt},
     lbl/.style={anchor=base, font=\footnotesize\bfseries},
     sub/.style={anchor=north, font=\scriptsize, text=softgray, align=left, text width=2.25cm},
+    subc/.style={anchor=north, font=\scriptsize, text=softgray, align=center},
     phase/.style={font=\scriptsize\bfseries}]
+  \useasboundingbox (-1.15,-3.2) rectangle (13.75,1.8);
 
   % timeline track, coloured by phase
-  \draw[navy!35,   line width=3pt, line cap=round] (-0.4,0) -- (5.55,0);
-  \draw[accent!35, line width=3pt]                 (5.55,0) -- (8.0,0);
-  \draw[good!40,   line width=3pt]                 (8.0,0)  -- (12.1,0);
-  \draw[good!40, -{Stealth[length=7pt]}, line width=3pt] (12.0,0) -- (12.6,0);
+  \draw[octx!35,   line width=3pt, line cap=round] (-0.6,0) -- (6.75,0);
+  \draw[olit!35, line width=3pt]                 (6.75,0) -- (8.95,0);
+  \draw[oour!40,   line width=3pt]                 (8.95,0) -- (13.1,0);
+  \draw[oour!40, -{Stealth[length=7pt]}, line width=3pt] (13.0,0) -- (13.65,0);
 
   % stops: x / number / colour / label / sub-points
-  \foreach \x/\n/\c/\l/\s in {
-      0.0/1/navy/Motivation/{\centering Why it matters},
-      2.2/2/navy/Applications/{\centering Real-world uses},
-      4.4/3/navy/Challenges/{\centering What is hard},
-      6.75/4/accent/Relevant Work/{\ofirst System model\osub Dataset\osub Method\osub Metrics\osub Contribution\osub \textcolor{accent}{\textbf{Gap:} where it fails}\oend},
-      9.55/5/good/Problem Formulation/{\ofirst Proposed Model\osub Dataset\osub Example\oend},
-      11.85/6/good/Solution/{\ofirst Workflow\osub Example\oend}} {
+  \foreach \x/\n/\c/\l/\st/\s in {
+      -0.1/1/octx/Introduction/subc/{Title\\overview},
+      1.8/2/octx/Motivation/subc/{Why it\\matters},
+      3.7/3/octx/Applications/subc/{Real-world\\uses},
+      5.6/4/octx/Challenges/subc/{What is\\hard},
+      7.85/5/olit/Relevant Work/sub/{\ofirst System model\osub Dataset\osub Method\osub Metrics\osub Contribution\osub \textcolor{olit}{\textbf{Gap:} where it fails}\oend},
+      10.62/6/oour/Problem Formulation/sub/{\ofirst Proposed Model\osub Dataset\osub Example\oend},
+      12.95/7/oour/Solution/sub/{\ofirst Workflow\osub Example\oend}} {
     \node[stop, fill=\c] (s\n) at (\x,0) {\n};
     \draw[\c!60, line width=0.5pt] (s\n.north) -- ++(0,0.3);
     \node[lbl, text=\c] at (\x,0.75) {\l};
     \draw[\c!60, line width=0.5pt] (s\n.south) -- ++(0,-0.3);
-    \node[sub] at ($(s\n.south)+(0,-0.3)$) {\s};
+    \node[\st] at ($(s\n.south)+(0,-0.3)$) {\s};
   }
 
   % phase bands
-  \foreach \a/\b/\c/\t in {-0.8/5.3/navy/CONTEXT, 5.65/7.9/accent/LITERATURE, 8.1/12.6/good/OUR WORK} {
+  \foreach \a/\b/\c/\t in {-1.1/6.6/octx/CONTEXT, 6.8/8.9/olit/LITERATURE, 9.05/13.55/oour/OUR WORK} {
     \draw[\c!50, line width=0.8pt] (\a,1.3) -- (\b,1.3);
     \node[phase, text=\c, anchor=south] at ({(\a+\b)/2},1.35) {\t};
   }
-\end{tikzpicture}
+\end{tikzpicture}}
 \end{frame}
 
 % =====================================================================
@@ -126,40 +135,42 @@
 \begin{tikzpicture}[
     icon/.style={circle, minimum size=1.0cm, inner sep=0pt, text=white, font=\large},
     head/.style={font=\small\bfseries, align=center},
-    body/.style={font=\scriptsize, align=center, text width=3.0cm, text=black!75},
+    body/.style={font=\scriptsize, align=center, text width=3.45cm, text=black!75,
+                 execute at begin node={\hyphenpenalty=10000}},
     flow/.style={-{Stealth[length=6pt]}, line width=1.1pt, softgray!60}]
+  \useasboundingbox (-1.6,0.75) rectangle (12.4,-5.2);
 
   % ---- story: four steps (icons + text, no boxes) -----------------------
   \foreach \x/\c/\ic/\h/\t [count=\i] in {
-      0.0/navy/\faCogs/PEFT/{Train only a \textbf{few}\\parameters},
-      3.6/softgray/\faHourglassHalf/Prompt Tuning/{\textbf{Many} prompts +\\slow length search},
-      7.2/accent/\faCapsules/CaPT/{Just \textbf{one} capsule\\prompt per layer},
-      10.8/navymid/\faFont/Current State/{Tested on\\\textbf{text only}}} {
-    \node[icon, fill=\c] (i\i) at (\x,0) {\ic};
+      0.0/octx/\faCogs/PEFT/{Adapt pretrained models by updating a \textbf{small subset} of parameters},
+      3.6/olit!55!octx/\faHourglassHalf/Prompt Tuning/{Learn \textbf{continuous prompts}; prompt length often requires \textbf{search}},
+      7.2/olit/\faCapsules/CaPT \reflink{1}/{\textbf{One instance-adaptive} capsule per layer},
+      10.8/oour/\faImage/ViCaPT/{Extend capsule prompting to image-conditioned \textbf{English and Bangla} caption generation}} {
+    \node[icon, fill=\c, draw=\c!25, line width=3pt] (i\i) at (\x,0) {\ic};
     \node[head, text=\c, below=3pt of i\i] (h\i) {\h};
     \node[body, below=0pt of h\i] {\t};
   }
   \foreach \a/\b in {1/2,2/3,3/4} \draw[flow] ([xshift=0.9cm]i\a.east) -- ([xshift=-0.9cm]i\b.west);
 
   % ---- divider ------------------------------------------------------------
-  \draw[steel, line width=0.6pt] (-1.4,-2.4) -- (12.2,-2.4);
+  \fill[navylight!70, rounded corners=10pt] (-1.6,-2.95) rectangle (12.4,-4.3);
 
   % ---- our idea: ViCaPT ---------------------------------------------------
-  \node[anchor=west, font=\normalsize\bfseries, text=good, align=left] at (-1.5,-3.35)
+  \node[anchor=west, font=\normalsize\bfseries, text=oour, align=left] at (-1.35,-3.6)
         {\faEye\; Our idea:\\ViCaPT};
-  \node[font=\small\bfseries, text=navy]   (img) at (3.0,-3.05) {\faImage\; Image};
-  \node[font=\small\bfseries, text=accent] (tsk) at (3.0,-3.65) {\faTasks\; Task};
-  \node[rounded corners=10pt, fill=good, text=white, font=\small\bfseries,
-        minimum width=2.4cm, minimum height=0.8cm] (cap) at (6.3,-3.35) {\faCapsules\; Capsule};
-  \draw[flow, good] (img.east) -- (cap.west);
-  \draw[flow, good] (tsk.east) -- (cap.west);
-  \node[font=\small, align=left, text width=3.6cm, text=black!80] (out) at (10.2,-3.35)
+  \node[font=\small\bfseries, text=olit]   (img) at (3.0,-3.3) {\faImage\; Image};
+  \node[font=\small\bfseries, text=olit]   (tsk) at (3.0,-3.9) {\faTasks\; Task};
+  \node[rounded corners=10pt, fill=oour, text=white, font=\small\bfseries,
+        minimum width=2.4cm, minimum height=0.8cm] (cap) at (6.3,-3.6) {\faCapsules\; Capsule};
+  \draw[flow, oour] (img.east) -- (cap.west);
+  \draw[flow, oour] (tsk.east) -- (cap.west);
+  \node[font=\small, align=left, text width=3.6cm, text=oour] (out) at (10.2,-3.6)
         {\faCommentDots\; \textit{``A dog catches a red frisbee in the park.''}};
-  \draw[flow, good] (cap.east) -- (out.west);
+  \draw[flow, oour] (cap.east) -- (out.west);
 
   % ---- research goal ------------------------------------------------------
-  \node[font=\small, text=navy, align=center] at (5.4,-4.8)
-        {\faBullseye\; \textbf{Goal:} turn images into the right text, while training only a few parameters};
+  \node[font=\small, text=oour, align=center] at (5.4,-4.95)
+        {\faBullseye\; \textbf{Goal:} Generate meaningful text from images with minimal trainable parameters.};
 \end{tikzpicture}
 \end{frame}
 
@@ -167,21 +178,32 @@
 \section{Motivation}
 
 \begin{frame}{Motivation}
-\begin{columns}[c]
-\column{0.78\textwidth}
-\begin{itemize}\setlength\itemsep{2pt}\setlength\labelsep{8pt}
-  \item[\ibul{navy}{\faSlidersH}] \textbf{Parameter Efficiency}\\
-        {\footnotesize\color{softgray} Adapt large models by training very few parameters}
-  \item[\ibul{navymid}{\faFingerprint}] \textbf{Instance-Aware Learning}\\
-        {\footnotesize\color{softgray} Use each input's own information as guidance}
-  \item[\ibul{accent}{\faLayerGroup}] \textbf{Multimodal Extension}\\
-        {\footnotesize\color{softgray} Take CaPT from text understanding to image-to-text generation}
-  \item[\ibul{good}{\faLanguage}] \textbf{Bangla Language Support}\\
-        {\footnotesize\color{softgray} Better image captioning for an under-represented language}
-  \item[\ibul{navy}{\faAnchor}] \textbf{Attention Anchor}\\
-        {\footnotesize\color{softgray} Build stronger attention between image and text}
-\end{itemize}
-\end{columns}
+\centering
+\begin{tikzpicture}[
+    micon/.style={circle, minimum size=1.15cm, inner sep=0pt, text=white, font=\Large},
+    mnum/.style={font=\scriptsize\bfseries},
+    mhead/.style={font=\small\bfseries, align=center, text width=2.6cm},
+    mbody/.style={font=\scriptsize, align=center, text width=2.55cm, text=black!75,
+                  execute at begin node={\hyphenpenalty=10000}}]
+  \useasboundingbox (-1.45,1.3) rectangle (12.45,-3.4);
+
+  % gradient spine linking the five motivations (light -> dark)
+  \shade[left color=octx!45, right color=oour!70, rounded corners=1.5pt]
+        (0,-0.06) rectangle (11.0,0.06);
+
+  \foreach \x/\c/\ic/\h/\t [count=\i] in {
+      0.0/octx/\faSlidersH/Parameter Efficiency/{Reduce the cost of adapting \textbf{large models}},
+      2.75/octx!45!olit/\faFingerprint/Instance Awareness/{Exploit \textbf{image-specific} semantic information},
+      5.5/olit/\faLayerGroup/Multimodal Extension/{Investigate CaPT \reflink{1} \textbf{beyond text} understanding},
+      8.25/olit!45!oour/\faLanguage/Bangla Support/{Enable efficient captioning in an \textbf{underrepresented language}},
+      11.0/oour/\faAnchor/Attention Anchor/{Investigate \textbf{capsule--visual token} interactions}} {
+    \node[mnum, text=\c] at (\x,0.95) {0\i};
+    \node[micon, fill=\c, draw=white, line width=1.5pt] (m\i) at (\x,0) {\ic};
+    \draw[\c!25, line width=3pt] (m\i) circle (0.66cm);
+    \node[mhead, text=\c, anchor=north] (mh\i) at (\x,-0.85) {\h};
+    \node[mbody, anchor=north] at ($(mh\i.south)+(0,-0.02)$) {\t};
+  }
+\end{tikzpicture}
 \end{frame}
 % =====================================================================
 \section{Applications}
@@ -191,20 +213,20 @@
 \begin{columns}[T]
 \column{0.48\textwidth}
 \begin{itemize}\setlength\itemsep{9pt}\setlength\labelsep{8pt}
-  \item[\ibul{navy}{\faQuestion}] \textbf{Question Answering}\\
+  \item[\ibul{octx}{\faQuestion}] \textbf{\color{octx}Question Answering}\\
         {\footnotesize\color{softgray} Answer questions from text or images}
-  \item[\ibul{navymid}{\faProjectDiagram}] \textbf{Natural Language Inference}\\
+  \item[\ibul{octx!50!olit}{\faProjectDiagram}] \textbf{\color{octx!50!olit}Natural Language Inference}\\
         {\footnotesize\color{softgray} Find the logical link between sentences}
-  \item[\ibul{accent}{\faKeyboard}] \textbf{Sentence Completion}\\
+  \item[\ibul{olit}{\faKeyboard}] \textbf{\color{olit}Sentence Completion}\\
         {\footnotesize\color{softgray} Predict the best sentence ending}
 \end{itemize}
 \column{0.48\textwidth}
 \begin{itemize}\setlength\itemsep{9pt}\setlength\labelsep{8pt}
-  \item[\ibul{navy}{\faBook}] \textbf{Word Sense Disambiguation}\\
+  \item[\ibul{olit}{\faBook}] \textbf{\color{olit}Word Sense Disambiguation}\\
         {\footnotesize\color{softgray} Find what a word means in context}
-  \item[\ibul{navymid}{\faImage}] \textbf{Image Captioning}\\
+  \item[\ibul{olit!50!oour}{\faImage}] \textbf{\color{olit!50!oour}Image Captioning}\\
         {\footnotesize\color{softgray} Describe an image in natural language}
-  \item[\ibul{accent}{\faBrain}] \textbf{Visual Reasoning}\\
+  \item[\ibul{oour}{\faBrain}] \textbf{\color{oour}Visual Reasoning}\\
         {\footnotesize\color{softgray} Understand objects, actions and relations}
 \end{itemize}
 \end{columns}
@@ -213,10 +235,10 @@
 \centering
 \begin{tikzpicture}[pill/.style={rounded corners=9pt, text=white, font=\small\bfseries,
                                  inner xsep=10pt, inner ysep=5pt}]
-  \node[font=\small\bfseries, text=navy] (f) {\faBullseye\; Focus:};
-  \node[pill, fill=navy, right=8pt of f] (a) {Understanding text};
-  \node[pill, fill=good, right=28pt of a] (b) {Generating text from images};
-  \draw[-{Stealth[length=7pt]}, line width=1.4pt, softgray] (a.east) -- (b.west);
+  \node[font=\small\bfseries, text=oour] (f) {\faBullseye\; Focus:};
+  \node[pill, fill=octx, right=8pt of f] (a) {Understanding text};
+  \node[pill, fill=oour, right=28pt of a] (b) {Generating text from images};
+  \draw[-{Stealth[length=7pt]}, line width=1.6pt, olit] (a.east) -- (b.west);
 \end{tikzpicture}
 \end{frame}
 
@@ -225,17 +247,17 @@
 
 \begin{frame}{Challenges}
 \begin{columns}[c]
-\column{0.78\textwidth}
+\column{0.86\textwidth}
 \begin{itemize}\setlength\itemsep{2pt}\setlength\labelsep{8pt}
-  \item[\ibul{accent}{\faUnlink}] \textbf{Limited Prompt Interaction}\\
-        {\footnotesize\color{softgray} Normal prompts barely interact with the input}
-  \item[\ibul{navymid}{\faSearch}] \textbf{Inefficient Searching}\\
-        {\footnotesize\color{softgray} Finding the best prompt length is slow and costly}
-  \item[\ibul{navy}{\faLink}] \textbf{Visual-Textual Alignment}\\
+  \item[\ibul{octx}{\faUnlink}] \textbf{\color{octx}Prompt Interaction}\\
+        {\footnotesize\color{softgray} Conventional task-only prompts may weakly interact with input tokens \reflink{1}}
+  \item[\ibul{octx!50!olit}{\faSearch}] \textbf{\color{octx!50!olit}Prompt-Length Search}\\
+        {\footnotesize\color{softgray} Increases tuning cost \reflink{1}}
+  \item[\ibul{olit}{\faLink}] \textbf{\color{olit}Visual-Textual Alignment}\\
         {\footnotesize\color{softgray} Linking image features with Bangla text}
-  \item[\ibul{accent}{\faDatabase}] \textbf{Data Scarcity}\\
+  \item[\ibul{olit!50!oour}{\faDatabase}] \textbf{\color{olit!50!oour}Data Scarcity}\\
         {\footnotesize\color{softgray} Few labelled Bangla image-caption datasets}
-  \item[\ibul{good}{\faPenNib}] \textbf{Caption Quality}\\
+  \item[\ibul{oour}{\faPenNib}] \textbf{\color{oour}Caption Quality}\\
         {\footnotesize\color{softgray} Bangla captions must be accurate, fluent and on-topic}
 \end{itemize}
 \end{columns}
@@ -248,27 +270,27 @@
 \centering\scriptsize
 \renewcommand{\arraystretch}{1.45}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\centering\arraybackslash}m{0.6cm} >{\raggedright\arraybackslash}m{5.5cm} >{\centering\arraybackslash}m{1.85cm} >{\raggedright\arraybackslash}m{5.25cm}@{}}
+\begin{tabular}{@{}>{\centering\arraybackslash}m{0.8cm} >{\raggedright\arraybackslash}m{9.2cm} >{\centering\arraybackslash}m{3.0cm}@{}}
 \rowcolor{navy}
-\textcolor{white}{\textbf{Ref.}} & \textcolor{white}{\textbf{Paper}} & \textcolor{white}{\textbf{Venue}} & \textcolor{white}{\textbf{Key Idea}} \\
+\textcolor{white}{\textbf{Ref.}} & \textcolor{white}{\textbf{Paper}} & \textcolor{white}{\textbf{Venue}} \\
 \rowcolor{navylight}
 \reflink{1} & \textbf{All You Need is One: Capsule Prompt Tuning with a Single Vector (CaPT)}\newline
   {\color{softgray}Liu \textit{et al.}}
-  & \textcolor{navymid}{NeurIPS 2025} & One capsule prompt mixes task-aware and instance-aware information \\
+  & \textcolor{navymid}{NeurIPS 2025} \\
 \reflink{2} & \textbf{DePT: Decomposed Prompt Tuning for Parameter-Efficient Fine-Tuning}\newline
   {\color{softgray}Shi and Lipani}
-  & \textcolor{navymid}{ICLR 2024} & Splits soft prompts into a short prompt + low-rank matrices for speed \\
+  & \textcolor{navymid}{ICLR 2024} \\
 \rowcolor{navylight}
 \reflink{3} & \textbf{A Closer Look at Conditional Prompt Tuning for Vision-Language Models}\newline
   {\color{softgray}Zhang \textit{et al.}}
-  & \textcolor{navymid}{IJCV 2026} & Class-adaptive dynamic prompts help vision-language models generalise \\
+  & \textcolor{navymid}{IJCV 2026} \\
 \reflink{4} & \textbf{PAELLA: Parameter-Efficient Lightweight Language-Agnostic Captioning Model}\newline
   {\color{softgray}Ramos \textit{et al.}}
-  & \textcolor{navymid}{NAACL Findings 2024} & Lightweight, parameter-efficient captioning for many languages \\
+  & \textcolor{navymid}{NAACL Findings 2024} \\
 \rowcolor{navylight}
 \reflink{5} & \textbf{ViPCap: Retrieval Text-Based Visual Prompts for Lightweight Image Captioning}\newline
   {\color{softgray}Kim \textit{et al.}}
-  & \textcolor{navymid}{AAAI 2025} & Retrieved text becomes visual prompts for efficient captioning \\
+  & \textcolor{navymid}{AAAI 2025} \\
 \end{tabular}
 
 \vspace{4pt}
@@ -282,14 +304,28 @@
 {\color{navy!30}\rule{\linewidth}{0.8pt}}
 \vspace{2pt}
 \begin{columns}[c]
-\column{0.46\textwidth}
-\small
-\begin{itemize}\setlength\itemsep{4pt}
-  \item \textbf{Full fine-tuning} updates \emph{all} weights $\Rightarrow$ costly for every new task.
-  \item \textbf{PEFT} freezes the model and trains a \emph{tiny} part.
-  \item \textbf{Prompt tuning} (a PEFT family): learn a few vectors (\emph{soft prompts}) and put them in front of the input.
-  \item \textbf{Deep prompt tuning} (P-Tuning v2): new prompts at \emph{every} layer.
-\end{itemize}
+\column{0.50\textwidth}
+\begin{tikzpicture}[
+    bicon/.style={circle, minimum size=0.78cm, inner sep=0pt, text=white, font=\small},
+    bhead/.style={anchor=south west, font=\small\bfseries, inner sep=0pt},
+    bbody/.style={anchor=north west, font=\scriptsize, text=black!70, text width=5.4cm,
+                  inner sep=0pt, align=left},
+    btag/.style={anchor=west, font=\tiny\bfseries, text=white, rounded corners=4pt,
+                 inner xsep=4pt, inner ysep=1.5pt}]
+  \shade[top color=octx!60, bottom color=oour!80] (-0.04,0) rectangle (0.04,-3.6);
+  \foreach \y/\c/\ic/\h/\tg/\t in {
+      0.0/octx/\faWeightHanging/Full Fine-Tuning/ALL weights/{Updates every weight $\Rightarrow$ costly per task},
+      -1.2/octx!45!olit/\faSnowflake/PEFT/tiny part/{Freezes the model, trains a \textbf{tiny} part},
+      -2.4/olit!55!oour/\faPuzzlePiece/Prompt Tuning/soft prompts/{Learns vectors placed \textbf{in front of} the input},
+      -3.6/oour/\faLayerGroup/Deep Prompt Tuning/every layer/{P-Tuning v2: new prompts at \textbf{every} layer}} {
+    \node[bicon, fill=\c, draw=white, line width=1.2pt] (b) at (0,\y) {\ic};
+    \node[bhead, text=\c] (h) at (0.6,\y+0.02) {\h};
+    \node[btag, fill=\c!80] at ($(h.east)+(0.15,0.01)$) {\tg};
+    \node[bbody] at (0.6,\y-0.06) {\t};
+  }
+  \draw[-{Stealth[length=5pt]}, olit, line width=1pt] (-0.75,-0.1) -- (-0.75,-3.5)
+       node[midway, sloped, above, font=\tiny\bfseries, text=olit] {evolution};
+\end{tikzpicture}
 \column{0.50\textwidth}
 \centering
 \begin{tikzpicture}[x=6.2mm]
@@ -318,8 +354,8 @@
     lbl/.style={font=\scriptsize\bfseries, text=softgray},
     badge/.style={circle, fill=accent, text=white, font=\small\bfseries, minimum size=6.5mm, inner sep=0pt}]
   % ---- starting point
-  \node[boxgood, text width=3.3cm, minimum height=2.3cm, align=center] (sp) at (0,0)
-    {{\large\bfseries\color{good}Deep\\Prompt-Tuning}\\[2pt]
+  \node[box, draw=octx, fill=octx!12, text width=3.3cm, minimum height=2.6cm, align=center] (sp) at (0,0)
+    {{\large\bfseries\color{olit}Deep\\[3pt]Prompt-Tuning}\\[4pt]
      {\small (P-Tuning v2)}\\[6pt]
      {\footnotesize one of the \textbf{strongest}\\prompt-based baselines}};
   \node[lbl, above=4pt of sp] {STARTING POINT};
@@ -332,9 +368,9 @@
   \node[lbl, above=4pt of capt] {THE PROPOSED METHOD};
 
   % ---- aims
-  \node[boxacc, text width=3.6cm, minimum height=1.15cm, align=left] (a1) at (10.9,0.8)
+  \node[boxgood, text width=3.6cm, minimum height=1.15cm, align=left] (a1) at (10.9,0.8)
     {\hspace{7mm}\textbf{Boost} LLM\\\hspace{7mm}performance};
-  \node[badge=accent] at ([xshift=5mm]a1.west) {$\uparrow$};
+  \node[badge, fill=good] at ([xshift=5mm]a1.west) {$\uparrow$};
   \node[boxacc, text width=3.6cm, minimum height=1.15cm, align=left] (a2) at (10.9,-0.8)
     {\hspace{7mm}\textbf{Remove} the time-\\\hspace{7mm}intensive grid search};
   \node[badge=accent] at ([xshift=5mm]a2.west) {$\times$};
@@ -688,9 +724,9 @@
 \begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) (Cont'd) \hyperlink{ref1}{[1]}}
 \centering
 \vspace*{2pt}
-\tikz\node[rounded corners=3mm, fill=navylight, draw=navy!40, line width=0.6pt, inner xsep=9pt, inner ysep=4pt, font=\small]
-  {\textcolor{accent}{\bfseries Finding I} $\cdot$ \textcolor{navy}{\bfseries II} $\cdot$ \textcolor{good}{\bfseries III}
-   \;\tikz[baseline=-0.6ex]\draw[-{Stealth[length=2.2mm]}, line width=1pt, navy] (0,0) -- (0.5,0);\;
+\tikz\node[rounded corners=3mm, fill=octx!10, draw=octx!60, line width=0.6pt, inner xsep=9pt, inner ysep=4pt, font=\small]
+  {\textcolor{octx}{\bfseries Finding I} $\cdot$ \textcolor{olit}{\bfseries II} $\cdot$ \textcolor{oour}{\bfseries III}
+   \;\tikz[baseline=-0.6ex]\draw[-{Stealth[length=2.2mm]}, line width=1pt, olit] (0,0) -- (0.5,0);\;
    Based on these \textbf{3 key findings}, the \textbf{\color{navy}CaPT} design is proposed};
 
 \vspace{6pt}
@@ -703,23 +739,23 @@ that knows both \textbf{the task} and \textbf{the input}.}
     src/.style={rounded corners=5pt, line width=1pt, minimum width=3.3cm, minimum height=1.15cm,
                 align=center, font=\small},
     big/.style={arr, line width=1.3pt}]
-  \node[src, draw=accent, fill=accent!8] (task) at (0,0.8)
-       {{\color{accent}\bfseries Task knowledge}\\[1pt]\footnotesize one learned vector $p^i$};
-  \node[src, draw=good, fill=good!8] (inp) at (0,-0.8)
-       {{\color{good}\bfseries Input knowledge}\\[1pt]\footnotesize mean of the input};
-  \node[draw=navy, circle, line width=1pt, inner sep=1pt, font=\Large, text=navy] (plus) at (2.75,0) {$+$};
-  % the capsule (pill shape, red-to-green)
-  \node[rounded corners=4.5mm, left color=accent!85, right color=good!85, text=white,
+  \node[src, draw=octx, fill=octx!12] (task) at (0,0.8)
+       {{\color{octx!80!black}\bfseries Task knowledge}\\[1pt]\footnotesize one learned vector $p^i$};
+  \node[src, draw=olit, fill=olit!10] (inp) at (0,-0.8)
+       {{\color{olit}\bfseries Input knowledge}\\[1pt]\footnotesize mean of the input};
+  \node[draw=olit, fill=white, circle, line width=1.2pt, inner sep=1pt, font=\Large, text=olit] (plus) at (2.75,0) {$+$};
+  % the capsule (pill shape, light-to-deep blue)
+  \node[rounded corners=4.5mm, left color=octx, right color=oour, text=white,
         minimum width=3.0cm, minimum height=0.95cm, font=\bfseries] (cap) at (5.3,0)
        {Capsule $S^i$};
   \node[font=\scriptsize\bfseries, text=softgray, above=2pt of cap] {ONLY ONE PER LAYER};
-  \node[draw=navy, fill=navy, text=white, rounded corners=5pt, minimum width=2.6cm,
+  \node[draw=oour, fill=oour, text=white, rounded corners=5pt, minimum width=2.6cm,
         minimum height=1.15cm, align=center, font=\small] (layer) at (9.4,0)
        {\bfseries LLM layer $L_i$\\[1pt]\footnotesize (frozen)};
-  \draw[big, draw=accent] (task.east) -| (plus.north);
-  \draw[big, draw=good]   (inp.east)  -| (plus.south);
-  \draw[big] (plus) -- (cap);
-  \draw[big] (cap) -- node[above, font=\scriptsize, text=navy] {guides} (layer);
+  \draw[big, draw=octx] (task.east) -| (plus.north);
+  \draw[big, draw=olit] (inp.east)  -| (plus.south);
+  \draw[big, draw=olit] (plus) -- (cap);
+  \draw[big, draw=oour] (cap) -- node[above, font=\scriptsize\bfseries, text=oour] {guides} (layer);
 \end{tikzpicture}
 
 \vspace{6pt}
@@ -728,9 +764,9 @@ that knows both \textbf{the task} and \textbf{the input}.}
     feat/.style={rounded corners=5pt, line width=0.9pt,
                  minimum width=3.9cm, minimum height=1.05cm, align=center, font=\small},
     badge/.style={circle, text=white, font=\small\bfseries, minimum size=6.5mm, inner sep=0pt}]
-  \node[feat, draw=navy, fill=navy!6] (f1) at (0,0)      {\textbf{Tiny}\\[1pt]\footnotesize just 1 vector per layer};
-  \node[feat, draw=good, fill=good!6] (f2) at (4.4,0)    {\textbf{Smart}\\[1pt]\footnotesize changes with every input};
-  \node[feat, draw=accent, fill=accent!6] (f3) at (8.8,0){\textbf{Simple}\\[1pt]\footnotesize no prompt-length search};
+  \node[feat, draw=octx, fill=octx!10] (f1) at (0,0)      {\textbf{\color{octx!80!black}Tiny}\\[1pt]\footnotesize just 1 vector per layer};
+  \node[feat, draw=olit, fill=olit!10] (f2) at (4.4,0)    {\textbf{\color{olit}Smart}\\[1pt]\footnotesize changes with every input};
+  \node[feat, draw=oour, fill=oour!10] (f3) at (8.8,0){\textbf{\color{oour}Simple}\\[1pt]\footnotesize no prompt-length search};
 \end{tikzpicture}
 
 \vspace{4pt}
@@ -765,15 +801,26 @@ that knows both \textbf{the task} and \textbf{the input}.}
 \includegraphics[width=\linewidth]{figures/fig3_framework.png}
 \figcap{Figure 3}{Overview of Deep Prompt-Tuning vs. CaPT (ours) Frameworks.}
 \column{0.33\textwidth}
-\figbox{accent}\ {\footnotesize\bfseries\color{accent}(a) Deep Prompt-Tuning}\\[2pt]
-{\footnotesize A \textbf{set} of soft prompts $P^i$ at every layer\\ $\approx$ \textbf{1M} trainable params.}
-
-\vspace{8pt}
-\figbox{good}\ {\footnotesize\bfseries\color{good}(b) CaPT}\\[2pt]
-{\footnotesize \textbf{One} capsule $S^i$ per layer\\ $\approx$ \textbf{9K} trainable params.}
-
-\vspace{8pt}
-{\footnotesize\color{navy}\textbf{Capsule} = task-aware vector $p^i$ \textbf{+} instance-aware Mean of the previous layer.}
+\begin{tikzpicture}[
+    card/.style={rounded corners=5pt, line width=0.9pt, text width=4.0cm, inner sep=5pt, execute at begin node={\hyphenpenalty=10000},
+                 align=left, font=\scriptsize},
+    cnt/.style={rounded corners=6pt, text=white, font=\footnotesize\bfseries,
+                inner xsep=6pt, inner ysep=2pt}]
+  \node[card, draw=accent, fill=accent!6, anchor=north] (dp) at (0,0)
+    {{\footnotesize\bfseries\color{accent}(a) Deep PT}\\[2pt]
+     \textbf{Multiple} trainable soft prompts per layer};
+  \node[cnt, fill=accent, anchor=east] at ([xshift=-4pt,yshift=-9pt]dp.north east) {$\approx$1M};
+  \node[card, draw=olit, fill=olit!8, anchor=north] (cp) at (0,-1.85)
+    {{\footnotesize\bfseries\color{olit}(b) CaPT}\\[2pt]
+     \textbf{One} trainable vector per layer \textbf{+} pooled instance information};
+  \node[cnt, fill=olit, anchor=east] at ([xshift=-4pt,yshift=-9pt]cp.north east) {$\approx$9K};
+  \node[font=\tiny\bfseries, text=white, fill=softgray, circle, inner sep=1.5pt]
+       at ($(dp.south)!0.5!(cp.north)$) {VS};
+  \node[card, draw=softgray!50, fill=softgray!8, dashed, anchor=north, font=\tiny, text=black!70]
+       at (0,-3.65)
+    {{\color{softgray}\faInfoCircle}\; Illustrative parameter counts in \textbf{Figure 3}:
+     $\approx$1M vs.\ 9K; \emph{not} universal model-independent counts \reflink{1}.};
+\end{tikzpicture}
 \end{columns}
 
 \vspace{6pt}
@@ -906,86 +953,41 @@ that knows both \textbf{the task} and \textbf{the input}.}
   line width=0.7pt, inner xsep=3pt, inner ysep=2pt, font=\scriptsize\bfseries]{#2};}
 
 \begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) (Cont'd) \hyperlink{ref1}{[1]}}
-\begin{columns}[T]
-% ---------------- datasets
-\column{0.50\textwidth}
-\card[3.75cm]{navy}{Datasets: 6 SuperGLUE NLU tasks}{%
-  \vspace{1pt}
-  \renewcommand{\arraystretch}{1.3}
-  \begin{tabular}{@{}l@{\hspace{8pt}}l@{}}
-  \footnotesize Question Answering        & \chip{navy}{BoolQ}\ \chip{navy}{MultiRC}\\
-  \footnotesize Natural Language Inference & \chip{navy}{CB}\ \chip{navy}{RTE}\\
-  \footnotesize Sentence Completion       & \chip{navy}{COPA}\\
-  \footnotesize Word Sense Disambiguation & \chip{navy}{WiC}
-  \end{tabular}
-
-  \vspace{3pt}
-  {\scriptsize\color{softgray}90/10 train/val split $\cdot$ official val set = test $\cdot$ text-to-text}}
-
-% ---------------- models + baselines
-\column{0.47\textwidth}
-\card[1.85cm]{accent}{Models: 4 pretrained LLMs}{%
-  \vspace{1pt}
-  \chip{navy}{T5-Base \,220M}\ \chip{navy}{T5-Large \,770M}\\[4pt]
-  \chip{accent}{Llama-3.2 \,1B}\ \chip{accent}{Qwen-2.5 \,1.5B}\\[1pt]
-  {\scriptsize\color{navy}encoder--decoder}\quad{\scriptsize\color{accent}decoder-only}}
-
-\vspace{3pt}
-\card[1.6cm]{good}{Baselines}{%
-  \vspace{1pt}
-  \chip{good}{Fine-Tuning}\ \chip{good}{Prompt-Tuning}\\[4pt]
-  \chip{good}{Classification Head}\ \chip{good}{SOTA prompt methods}}
-\end{columns}
-
-\vspace{6pt}
-% ---------------- training strip
-\begin{tikzpicture}[
-    tile/.style={fill=navy, text=white, rounded corners=4pt, minimum width=3.25cm,
-                 minimum height=0.95cm, align=center, font=\footnotesize}]
-  \node[tile] (t1) at (0,0)    {\textbf{50 epochs}\\[-1pt]{\scriptsize + early stopping}};
-  \node[tile] (t2) at (3.5,0)  {\textbf{Batch size}\\[-1pt]{\scriptsize 16--32}};
-  \node[tile, fill=good] (t3) at (7.0,0) {\textbf{No hyper-parameter}\\[-1pt]{\scriptsize search needed}};
-  \node[tile] (t4) at (10.5,0) {\textbf{PyTorch}\\[-1pt]{\scriptsize RTX 6000 Ada 48GB}};
-\end{tikzpicture}
-
-\vspace{2pt}
-\src{Content from Liu \textit{et al.} \reflink{1}, Section 4.1.}
-\end{frame}
-
-\begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) (Cont'd) \hyperlink{ref1}{[1]}}
-\noindent{\large\bfseries\color{navy}Evaluation Metrics}\par
-{\color{navy!30}\rule{\linewidth}{0.8pt}}
 \centering
-
-\vspace{10pt}
+\vspace{2pt}
 \begin{tikzpicture}[
-    mcard/.style={rounded corners=6pt, line width=1pt, minimum width=2.45cm, minimum height=2.6cm},
-    micon/.style={circle, text=white, font=\large, minimum size=1.0cm, inner sep=0pt},
-    mname/.style={font=\footnotesize\bfseries, align=center},
-    mdesc/.style={font=\scriptsize, text=softgray, align=center, text width=2.3cm, execute at begin node={\hyphenpenalty=10000}},
-    grp/.style={font=\scriptsize\bfseries}]
-  \foreach \x/\c/\i/\n/\d in {
-      0.0/navy/\faBullseye/Accuracy/{Correct answers (\%)},
-      2.9/navy/\faTasks/F1-score/{Precision + recall},
-      6.4/good/\faHourglassHalf/Training Time/{Time to train},
-      9.3/good/\faDatabase/Memory Usage/{GPU memory used}} {
-    \node[mcard, draw=\c, fill=\c!6] (c) at (\x,0) {};
-    \node[micon, fill=\c] at ([yshift=-0.7cm]c.north) {\i};
-    \node[mname, text=\c] at ([yshift=-1.45cm]c.north) {\n};
-    \node[mdesc, anchor=north] at ([yshift=-1.7cm]c.north) {\d};
+    phead/.style={rounded corners=4pt, text=white, font=\small\bfseries, minimum width=6.6cm,
+                  minimum height=0.62cm, anchor=north west},
+    panel/.style={rounded corners=6pt, line width=0.9pt, minimum width=6.6cm, minimum height=5.4cm,
+                  anchor=north west},
+    ric/.style={circle, text=white, font=\footnotesize, minimum size=0.68cm, inner sep=0pt},
+    rlab/.style={anchor=north west, font=\footnotesize\bfseries, inner sep=0pt},
+    rtxt/.style={anchor=north west, font=\scriptsize, text=black!75, text width=5.3cm, inner sep=0pt,
+                 align=left, execute at begin node={\hyphenpenalty=10000}}]
+  % ---------- panels
+  \foreach \x/\c/\f/\h in {0/olit/olit/{\faFlask\;\; Experimental Setup},
+                           7.0/oour/oour/{\faChartBar\;\; Evaluation}} {
+    \node[panel, draw=\c!60, fill=\c!5] at (\x,0) {};
+    \node[phead, fill=\f] at (\x,0) {\h};
   }
-  % group labels
-  \draw[navy!50, line width=0.8pt] (-1.225,1.7) -- (4.125,1.7);
-  \node[grp, text=navy, anchor=south] at (1.45,1.75) {PERFORMANCE};
-  \draw[good!50, line width=0.8pt] (5.175,1.7) -- (10.525,1.7);
-  \node[grp, text=good, anchor=south] at (7.85,1.75) {EFFICIENCY};
+  % ---------- rows
+  \foreach \x/\y/\c/\ic/\l/\t in {
+      0/-0.85/octx/\faDatabase/Datasets/{BoolQ, MultiRC, CB, RTE, COPA, WiC (SuperGLUE)},
+      0/-1.95/octx!50!olit/\faRobot/Models/{T5-Base/Large; \mbox{Llama-3.2-1B}; \mbox{Qwen-2.5-1.5B}},
+      0/-3.05/olit/\faRedo/Training/{Up to \textbf{50 epochs}, early stopping, batch size \textbf{16--32}},
+      0/-4.15/olit!60!oour/\faSlidersH/Tuning/{\textbf{No} prompt-length grid search; learning-rate settings still considered},
+      7.0/-0.85/olit/\faBullseye/Performance/{Accuracy and task-specific \textbf{F1} scores (including CB and MultiRC)},
+      7.0/-1.95/olit!50!oour/\faPercent/Parameter Efficiency/{Percentage of \textbf{trainable} parameters},
+      7.0/-3.05/oour!80!olit/\faHourglassHalf/Training Efficiency/{Total training time \textbf{including} prompt-length search},
+      7.0/-4.15/oour/\faEye/Attention Analysis/{Compare \textbf{capsule} and \textbf{input-token} attention patterns}} {
+    \node[ric, fill=\c] at (\x+0.55,\y-0.33) {\ic};
+    \node[rlab, text=\c] at (\x+1.05,\y-0.04) {\l};
+    \node[rtxt] at (\x+1.05,\y-0.33) {\t};
+  }
 \end{tikzpicture}
 
-\vspace{10pt}
-{\small Measure both \textbf{how good} the outputs are and \textbf{how cheap} the training is.}
-
 \vspace{6pt}
-\src{Based on Liu \textit{et al.} \reflink{1}.}
+\src{Content from Liu \textit{et al.} \reflink{1}, Section 4.1, Tables 1--2 and Section 4.3.}
 \end{frame}
 
 
@@ -1036,7 +1038,7 @@ that knows both \textbf{the task} and \textbf{the input}.}
 
 \end{columns}
 
-\vspace{2pt}
+\vspace{8pt}
 \src{Content from Liu \textit{et al.} \reflink{1}, Section 4.2 and Table~1.}
 \end{frame}
 
@@ -1200,21 +1202,38 @@ that knows both \textbf{the task} and \textbf{the input}.}
 \begin{frame}{Relevant Work (Cont'd): Capsule Prompt-Tuning (CaPT) (Cont'd) \hyperlink{ref1}{[1]}}
 \noindent{\large\bfseries\color{navy}Limitations: Open Research Gaps}\par
 {\color{navy!30}\rule{\linewidth}{0.8pt}}\par
-\vspace{6pt}
-\begin{columns}[T]
-\column{0.44\textwidth}
-\card[3.4cm]{accent}{Gap: Classification only}{
-Every task picks a label from a short list.\\[4pt]
-\textbf{Missing:} text generation (e.g.\ translation).\\[4pt]
-\textbf{Why:} most real LLM use is generation.}
-\column{0.44\textwidth}
-\card[3.4cm]{accent}{Gap: English only}{
-All data is English and in-domain.\\[4pt]
-\textbf{Missing:} other languages, harder test sets.\\[4pt]
-\textbf{Why:} Bangla needs cheap tuning.}
-\end{columns}
-\vspace{6pt}
-\src{Based on Liu \textit{et al.} \reflink{1}.}
+\vspace{10pt}
+\centering
+\begin{tikzpicture}[
+    gcard/.style={rounded corners=6pt, line width=0.9pt, minimum width=3.3cm, minimum height=2.6cm,
+                  anchor=north},
+    gicon/.style={circle, text=white, font=\normalsize, minimum size=0.95cm, inner sep=0pt,
+                  draw=white, line width=1.5pt},
+    gtitle/.style={font=\small\bfseries, anchor=north},
+    gtext/.style={font=\scriptsize, text=black!75, text width=2.95cm, align=center, anchor=north,
+                  execute at begin node={\hyphenpenalty=10000}}]
+  \foreach \x/\c/\ic/\h/\t in {
+      0.0/octx/\faFont/Modality Gap/{Only \textbf{text} inputs evaluated},
+      3.5/octx!45!olit/\faPenNib/Generation Gap/{Open-ended \textbf{image caption generation} not evaluated},
+      7.0/olit!55!oour/\faLanguage/Language Gap/{\textbf{Bangla} and multilingual captioning not assessed},
+      10.5/oour/\faEye/Attention Gap/{\textbf{Visual} attention anchoring remains untested}} {
+    \node[gcard, draw=\c!70, fill=\c!7] (g) at (\x,0) {};
+    \node[gicon, fill=\c] at (g.north) {\ic};
+    \node[gtitle, text=\c] (gt) at ([yshift=-0.55cm]g.north) {\h};
+    \node[gtext] at ([yshift=-0.08cm]gt.south) {\t};
+    \draw[\c!70, line width=1.1pt] (\x,-2.6) -- (\x,-2.95);
+  }
+  % converge into the research direction
+  \shade[left color=octx!70, right color=oour!80] (0,-3.0) rectangle (10.5,-2.9);
+  \draw[-{Stealth[length=2.6mm]}, line width=1.4pt, olit!80!oour] (5.25,-3.0) -- (5.25,-3.35);
+  \shade[left color=olit, right color=oour, rounded corners=7pt]
+        (-0.9,-3.4) rectangle (11.4,-4.15);
+  \node[text=white, font=\small] at (5.25,-3.775)
+       {\faLightbulb\;\; \textbf{Research Direction:}\; Extend \textbf{instance-aware capsules} to \textbf{visual inputs}};
+\end{tikzpicture}
+
+\vspace{8pt}
+\src{Gaps identified from Liu \textit{et al.} \reflink{1}.}
 \end{frame}
 
 % =====================================================================
@@ -1245,34 +1264,34 @@ All data is English and in-domain.\\[4pt]
 
 % \rwbig{number}{unit}{text}: big-number dataset column
 \newcommand{\rwbig}[3]{%
-  \node[anchor=north west, inner sep=0pt, text=navy, font=\fontsize{34}{34}\selectfont\bfseries] (n11) at (0,-3.6) {#1};
+  \node[anchor=north west, inner sep=0pt, text=navy, font=\fontsize{26}{26}\selectfont\bfseries] (n11) at (0,-3.65) {#1};
   \node[anchor=south west, inner sep=0pt, font=\normalsize\bfseries, text=navy] at ([xshift=1.5mm,yshift=1mm]n11.south east) {#2};
-  \node[anchor=north west, inner sep=0pt, text width=3.0cm, align=left, font=\footnotesize,
-        execute at begin node={\hyphenpenalty=10000}] at (0,-4.85) {#3};}
+  \node[anchor=north west, inner sep=0pt, text width=3.05cm, align=left, font=\scriptsize,
+        execute at begin node={\hyphenpenalty=10000}] at (0,-4.6) {#3};}
 
 % \rwnames{name/.., ...}: dataset column as a list of names
 \newcommand{\rwnames}[2][\small]{%
   \foreach \n [count=\k from 0] in {#2}
-    \node[anchor=west, inner sep=0pt, font=#1\bfseries, text=navy] at (0,-3.85-0.42*\k)
+    \node[anchor=west, inner sep=0pt, font=#1\bfseries, text=navy] at (0,-3.85-0.4*\k)
          {{\color{navymid!70}\scriptsize\faDatabase}\enspace\n};}
 
 % \rwmetrics{row spacing}{badge size}{letter/text/colour, ...}
 \newcommand{\rwmetrics}[3]{%
   \foreach \l/\t/\c [count=\k from 0] in {#3}{
-     \node[circle, fill=\c, text=white, minimum size=#2, inner sep=0pt, font=\scriptsize\bfseries]
-          (e\k) at (3.88,-3.9-#1*\k) {\l};
-     \node[anchor=west, font=\footnotesize, inner sep=0pt] at ([xshift=2mm]e\k.east) {\t};}}
+     \node[circle, fill=\c, text=white, minimum size=4mm, inner sep=0pt, font=\tiny\bfseries]
+          (e\k) at (3.8,-3.9-#1*\k) {\l};
+     \node[anchor=west, font=\scriptsize, inner sep=0pt] at ([xshift=1.6mm]e\k.east) {\t};}}
 
 % \rwverdict{contribution}{research gap}
 \newcommand{\rwverdict}[2]{%
-  \node[rwico=good, minimum size=7.5mm] at (8.35,-3.72) {\faCheck};
-  \node[anchor=north west, text width=5.05cm, align=left, inner sep=0pt, font=\scriptsize,
+  \node[rwico=good, minimum size=5.5mm, font=\scriptsize] at (8.2,-3.55) {\faCheck};
+  \node[anchor=north west, text width=5.3cm, align=left, inner sep=0pt, font=\scriptsize,
         execute at begin node={\hyphenpenalty=10000}]
-       at (8.85,-3.38) {{\color{good}\small\bfseries Contribution}\\[1pt] #1};
-  \node[rwico=accent, minimum size=7.5mm] at (8.35,-5.22) {\faTimes};
-  \node[anchor=north west, text width=5.05cm, align=left, inner sep=0pt, font=\scriptsize,
+       at (8.6,-3.35) {{\color{good}\small\bfseries Contribution}\\[1pt] #1};
+  \node[rwico=accent, minimum size=5.5mm, font=\scriptsize] at (8.2,-5.0) {\faTimes};
+  \node[anchor=north west, text width=5.3cm, align=left, inner sep=0pt, font=\scriptsize,
         execute at begin node={\hyphenpenalty=10000}]
-       at (8.85,-4.88) {{\color{accent}\small\bfseries Research Gap}\\[1pt] #2};}
+       at (8.6,-4.8) {{\color{accent}\small\bfseries Research Gap}\\[1pt] #2};}
 
 % ---------------------------------------------------------------- [2] DePT
 \begin{frame}{Relevant Work (Cont'd): Decomposed Prompt Tuning (DePT) \hyperlink{ref2}{[2]}}
@@ -1293,7 +1312,7 @@ All data is English and in-domain.\\[4pt]
   \node[draw=navymid, fill=navymid!25, minimum width=9mm, minimum height=2.6mm, inner sep=0pt] (B) at (8.3,-1.98) {};
   \node[font=\tiny\bfseries, text=navymid] at (8.3,-1.98) {$B$};
   \node[rwcap] at (7.9,-2.65) {two low-rank matrices};
-  \node[rwico=navy] (lm) at (11.6,-1.98) {\faBrain};
+  \node[rwico=navy, minimum size=7.5mm, font=\small] (lm) at (11.6,-1.98) {\faBrain};
   \node[rwcap] at (11.6,-2.68) {pretrained \textbf{T5}, \textbf{GPT-2} \& \textbf{Llama-2}};
   \draw[rwflow] (9.05,-1.98) -- (lm);
 
@@ -1320,14 +1339,14 @@ All data is English and in-domain.\\[4pt]
   \node[rwchip] at (1.4,-1.98)  {dog};
   \node[rwchip] at (2.2,-1.98)  {car};
   \node[rwcap] at (1.4,-2.65) {class names (text)};
-  \node[rwico=navymid] (w2v) at (4.1,-1.98) {\faFont};
+  \node[rwico=navymid, minimum size=7.5mm, font=\small] (w2v) at (4.1,-1.98) {\faFont};
   \node[rwcap] at (4.1,-2.65) {\textbf{Word2Vec}};
-  \node[rwico=accent] (mn) at (6.7,-1.98) {\faProjectDiagram};
+  \node[rwico=accent, minimum size=7.5mm, font=\small] (mn) at (6.7,-1.98) {\faProjectDiagram};
   \node[rwcap] at (6.7,-2.65) {lightweight \textbf{Meta-Net}};
   \foreach \c [count=\k from 0] in {accent, navymid, good, orange!85!black}
      \node[rwtk, fill=\c] (t\k) at (8.75+0.52*\k,-1.98) {};
   \node[rwcap] at (9.53,-2.65) {\textbf{dynamic prompts}};
-  \node[rwico=navy] (clip) at (12.5,-1.98) {\faEye};
+  \node[rwico=navy, minimum size=7.5mm, font=\small] (clip) at (12.5,-1.98) {\faEye};
   \node[rwcap] at (12.5,-2.65) {\textbf{CLIP}};
   \draw[rwflow] (2.65,-1.98) -- (w2v);
   \draw[rwflow] (w2v) -- (mn);
@@ -1352,20 +1371,20 @@ All data is English and in-domain.\\[4pt]
     {\textbf{\color{navy}Retrieval-augmented multilingual} image captioning using \textbf{\color{navy}cross-attention}.}
 
   % pipeline: image -> frozen CLIP -> mapping network -> XGLM (+ retrieved captions) -> captions
-  \node[rwico=gray!70] (img) at (0.5,-2.1) {\faImage};
+  \node[rwico=gray!70, minimum size=7.5mm, font=\small] (img) at (0.5,-2.1) {\faImage};
   \node[rwcap] at (0.5,-2.72) {image};
-  \node[rwico=navy] (clip) at (2.85,-2.1) {\faEye};
-  \node[text=white, fill=good, circle, inner sep=1pt, font=\tiny] at ([xshift=3mm,yshift=3mm]clip) {\faSnowflake};
-  \node[rwcap] at (2.85,-2.72) {frozen \textbf{CLIP} vision encoder};
-  \node[rwico=accent] (map) at (5.75,-2.1) {\faProjectDiagram};
-  \node[rwcap] at (5.75,-2.72) {\textbf{mapping network}};
-  \node[rwico=navymid] (xglm) at (8.95,-2.1) {\faLanguage};
-  \node[rwcap] at (8.95,-2.72) {\textbf{XGLM} multilingual decoder};
-  \node[rwchip, font=\scriptsize] (ret) at (8.95,-1.36) {\faSearch\ retrieved captions};
-  \node[rwchip] (o1) at (11.75,-2.1) {en};
-  \node[rwchip] (o2) at (12.4,-2.1)  {bn};
-  \node[rwchip] (o3) at (13.1,-2.1)  {\dots};
-  \node[rwcap] at (12.4,-2.72) {multilingual captions};
+  \node[rwico=navy, minimum size=7.5mm, font=\small] (clip) at (2.95,-2.1) {\faEye};
+  \node[text=white, fill=good, circle, inner sep=0.6pt, font=\tiny] at ([xshift=2.6mm,yshift=2.6mm]clip) {\faSnowflake};
+  \node[rwcap] at (2.95,-2.72) {frozen \textbf{CLIP} vision encoder};
+  \node[rwico=accent, minimum size=7.5mm, font=\small] (map) at (6.1,-2.1) {\faProjectDiagram};
+  \node[rwcap] at (6.1,-2.72) {\textbf{mapping network}};
+  \node[rwico=navymid, minimum size=7.5mm, font=\small] (xglm) at (9.2,-2.1) {\faLanguage};
+  \node[rwcap] at (9.2,-2.72) {\textbf{XGLM} multilingual decoder};
+  \node[rwchip, font=\scriptsize] (ret) at (9.2,-1.42) {\faSearch\ retrieved captions};
+  \node[rwchip] (o1) at (12.0,-2.1) {en};
+  \node[rwchip] (o2) at (12.65,-2.1)  {bn};
+  \node[rwchip] (o3) at (13.35,-2.1)  {\dots};
+  \node[rwcap] at (12.75,-2.72) {multilingual captions};
   \draw[rwflow] (img) -- (clip);
   \draw[rwflow] (clip) -- (map);
   \draw[rwflow] (map) -- node[above, font=\scriptsize\itshape, text=navy] {cross-attention} (xglm);
@@ -1390,14 +1409,14 @@ All data is English and in-domain.\\[4pt]
     {Converts \textbf{\color{navy}retrieved textual information} into \textbf{\color{navy}visual prompts} using \textbf{\color{navy}Gaussian sampling} and \textbf{\color{navy}feature fusion}.}
 
   % pipeline: image -> CLIP -> visual prompt module (+ retrieved text) -> GPT-2 -> caption
-  \node[rwico=gray!70] (img) at (0.75,-2.1) {\faImage};
+  \node[rwico=gray!70, minimum size=7.5mm, font=\small] (img) at (0.75,-2.1) {\faImage};
   \node[rwcap] at (0.75,-2.72) {image};
-  \node[rwico=navy] (clip) at (3.3,-2.1) {\faEye};
+  \node[rwico=navy, minimum size=7.5mm, font=\small] (clip) at (3.3,-2.1) {\faEye};
   \node[rwcap] at (3.3,-2.72) {\textbf{CLIP} vision encoder};
-  \node[rwico=accent] (vpm) at (6.6,-2.1) {\faMagic};
+  \node[rwico=accent, minimum size=7.5mm, font=\small] (vpm) at (6.6,-2.1) {\faMagic};
   \node[rwcap] at (6.6,-2.72) {\textbf{visual prompt module}};
-  \node[rwchip, font=\scriptsize] (ret) at (6.6,-1.36) {\faSearch\ retrieved text};
-  \node[rwico=navymid] (gpt) at (9.7,-2.1) {\faPenNib};
+  \node[rwchip, font=\scriptsize] (ret) at (6.6,-1.42) {\faSearch\ retrieved text};
+  \node[rwico=navymid, minimum size=7.5mm, font=\small] (gpt) at (9.7,-2.1) {\faPenNib};
   \node[rwcap] at (9.7,-2.72) {\textbf{GPT-2} decoder};
   \node[rwchip] (cap) at (12.6,-2.1) {``a dog on a sofa''};
   \node[rwcap] at (12.6,-2.72) {caption};
@@ -1435,7 +1454,7 @@ All data is English and in-domain.\\[4pt]
   \useasboundingbox (0,0.25) rectangle (13.9,-6.0);
   \node[rwlbl] at (0,0) {#1};
   \node[rwlbl, anchor=east, font=\scriptsize\itshape] at (13.9,0) {ViCaPT \,$\cdot$\, proposed research \,$\cdot$\, no experimental results};
-  \node[rwico=navy, minimum size=8mm] at (0.4,-0.66) {#2};
+  \node[rwico=oour, minimum size=8mm] at (0.4,-0.66) {#2};
   \node[anchor=west, font=\large, inner sep=0pt, text width=12.95cm, align=left,
         execute at begin node={\hyphenpenalty=10000}] at (0.95,-0.66) {#3};}
 % \pfvec{x}{y}{values}{colour}{name}: a vector drawn as a row of coloured cells, centred at (x,y)
@@ -1443,52 +1462,54 @@ All data is English and in-domain.\\[4pt]
   \foreach \v [count=\k from -1] in {#3}
     \node[pfcell=#4] (#5\k) at (#1+0.56*\k,#2) {\v};}
 % \frozen and \trainable: small badges for a component's north-east corner
-\newcommand{\frozen}[1]{\node[pfbadge=navymid] at ($(#1.north east)+(-0.05,-0.05)$) {\faSnowflake};}
-\newcommand{\trainable}[1]{\node[pfbadge=accent] at ($(#1.north east)+(-0.05,-0.05)$) {\faFire};}
+\newcommand{\frozen}[1]{\node[pfbadge=olit] at ($(#1.north east)+(-0.05,-0.05)$) {\faSnowflake};}
+\newcommand{\trainable}[1]{\node[pfbadge=otrn] at ($(#1.north east)+(-0.05,-0.05)$) {\faFire};}
 
 % ---------------------------------------------------------------- PF 1: task
 \begin{frame}{Problem Formulation}
 \centering
 \begin{tikzpicture}
   \pfhead{TASK}{\faCommentDots}
-    {Image-conditioned \textbf{\color{navy}caption generation} in \textbf{\color{navy}English} and \textbf{\color{accent}Bangla}.}
+    {Image-conditioned \textbf{\color{olit}caption generation} in \textbf{\color{octx!85!black}English} and \textbf{\color{oour}Bangla}.}
 
   % input -> model -> output
-  \node[rwlbl] at (0,-1.45) {INPUT};
-  \node[rwico=navy] (img) at (0.9,-2.15) {\faImage};
-  \node[font=\large\bfseries, text=navy] at (1.65,-2.15) {$+$};
-  \node[rwico=accent] (lang) at (2.4,-2.15) {\faLanguage};
-  \node[rwcap] at (1.65,-2.85) {image $\boldsymbol{I}$ and target language $\boldsymbol{\ell}$};
+  \node[rwlbl, text=octx] at (0,-1.6) {INPUT};
+  \node[rwico=octx, draw=octx!25, line width=2.5pt] (img) at (0.9,-2.45) {\faImage};
+  \node[font=\large\bfseries, text=olit] at (1.65,-2.45) {$+$};
+  \node[rwico=octx!45!olit, draw=octx!25, line width=2.5pt] (lang) at (2.4,-2.45) {\faLanguage};
+  \node[rwcap] at (1.65,-3.3) {image $\boldsymbol{I}$ and target language $\boldsymbol{\ell}$};
 
-  \node[rwlbl] at (5.35,-1.45) {MODEL};
-  \node[rwico=navymid, minimum size=11mm, font=\Large] (mdl) at (6.95,-2.15) {$\theta$};
-  \node[rwcap] at (6.95,-2.95) {captioning model $P_\theta$};
+  \node[rwlbl, text=olit] at (5.35,-1.6) {MODEL};
+  \node[rwico=olit!50!oour, draw=olit!25, line width=3pt, minimum size=12mm, font=\Large] (mdl) at (6.95,-2.45) {$\theta$};
+  \node[rwcap] at (6.95,-3.35) {captioning model $P_\theta$};
 
-  \node[rwlbl] at (10.1,-1.45) {OUTPUT};
-  \foreach \t [count=\k from 0] in {y_1, y_2, \cdots, y_T}
-    \node[rwtk, fill=good!80, minimum width=7mm, minimum height=5.5mm, text=white,
-          font=\scriptsize] (y\k) at (10.65+0.85*\k,-2.15) {$\t$};
-  \node[rwcap] at (11.93,-2.85) {caption $Y=(y_1,y_2,\dots,y_T)$};
-  \draw[rwflow] (2.95,-2.15) -- (mdl);
-  \draw[rwflow] (mdl) -- (y0.west);
+  \node[rwlbl, text=oour] at (10.1,-1.6) {OUTPUT};
+  \foreach \t/\c [count=\k from 0] in {y_1/olit, y_2/olit!60!oour, \cdots/olit!30!oour, y_T/oour}
+    \node[rwtk, fill=\c, minimum width=7mm, minimum height=5.5mm, text=white,
+          font=\scriptsize] (y\k) at (10.65+0.85*\k,-2.45) {$\t$};
+  \node[rwcap] at (11.93,-3.3) {caption $Y=(y_1,y_2,\dots,y_T)$};
+  \draw[rwflow, draw=octx!80!olit] (2.95,-2.45) -- (mdl);
+  \draw[rwflow, draw=olit!60!oour] (mdl) -- (y0.west);
 
-  % the objective as one equation
-  \fill[navylight!70, rounded corners=8pt] (0,-3.3) rectangle (13.9,-4.75);
-  \node[rwlbl] at (0.2,-3.55) {OBJECTIVE};
-  \node[font=\LARGE, text=navy] at (6.95,-3.75)
-       {$Y^{*} \;=\; \arg\max_{Y}\; P_{\color{navymid}\theta}\big(Y \mid {\color{navy}I},\, {\color{accent}\ell}\big)$};
-  \node[font=\scriptsize, text=black!75] at (6.95,-4.45)
-       {${\color{navy}I} \in \mathbb{R}^{H\times W\times 3}$ \qquad$\cdot$\qquad
-        ${\color{accent}\ell} \in \{\text{English},\ \text{Bangla}\}$ \qquad$\cdot$\qquad
-        ${\color{navymid}\theta}$: model parameters};
+%   % the objective as one equation
+%   \fill[navylight!70, rounded corners=8pt] (0,-3.3) rectangle (13.9,-4.75);
+%   \node[rwlbl] at (0.2,-3.55) {OBJECTIVE};
+%   \node[font=\LARGE, text=oour] at (6.95,-3.75)
+%        {$Y^{*} \;=\; \arg\max_{Y}\; P_{\color{olit}\theta}\big(Y \mid {\color{oour}I},\, {\color{otrn}\ell}\big)$};
+%   \node[font=\scriptsize, text=black!75] at (6.95,-4.45)
+%        {${\color{oour}I} \in \mathbb{R}^{H\times W\times 3}$ \qquad$\cdot$\qquad
+%         ${\color{otrn}\ell} \in \{\text{English},\ \text{Bangla}\}$ \qquad$\cdot$\qquad
+%         ${\color{olit}\theta}$: model parameters};
 
-  % aim + goal
-  \node[rwico=good, minimum size=7mm, font=\small] at (0.35,-5.3) {\faBullseye};
-  \node[anchor=west, font=\footnotesize, text width=5.0cm, align=left, inner sep=0pt] at (0.85,-5.3)
-       {\textbf{Accurate captions} with\\\textbf{\color{good}minimal trainable parameters}.};
-  \node[rwico=accent, minimum size=7mm, font=\small] at (6.3,-5.3) {\faSearch};
-  \node[anchor=west, font=\footnotesize, text width=7.1cm, align=left, inner sep=0pt] at (6.8,-5.3)
-       {\textbf{Goal:} investigate whether \textbf{\color{accent}compact vision-aware capsules} can guide caption generation.};
+  % aim + goal as two cards
+  \draw[olit!70, line width=1.1pt, rounded corners=7pt, fill=olit!7] (0,-4.15) rectangle (6.25,-5.55);
+  \node[rwico=olit, minimum size=8.5mm, font=\small] at (0.65,-4.85) {\faBullseye};
+  \node[anchor=west, font=\footnotesize, text width=5.0cm, align=left, inner sep=0pt] at (1.25,-4.85)
+       {{\color{olit}\textbf{Aim:}} \textbf{accurate captions} with\\\textbf{\color{olit}minimal trainable parameters}.};
+  \draw[oour!70, line width=1.1pt, rounded corners=7pt, fill=oour!7] (6.7,-4.15) rectangle (13.9,-5.55);
+  \node[rwico=oour, minimum size=8.5mm, font=\small] at (7.35,-4.85) {\faSearch};
+  \node[anchor=west, font=\footnotesize, text width=5.9cm, align=left, inner sep=0pt] at (7.95,-4.85)
+       {{\color{oour}\textbf{Goal:}} investigate whether \textbf{\color{oour}compact vision-aware capsules} can guide caption generation.};
 \end{tikzpicture}
 \end{frame}
 
@@ -1497,54 +1518,54 @@ All data is English and in-domain.\\[4pt]
 \centering
 \begin{tikzpicture}
   \pfhead{SYSTEM MODEL}{\faProjectDiagram}
-    {\textbf{\color{navy}Frozen} pretrained backbones with \textbf{\color{accent}compact trainable} guidance.}
+    {\textbf{\color{oour}Frozen} pretrained backbones with \textbf{\color{otrn}compact trainable} guidance.}
 
   % input image
   \node[inner sep=0pt, anchor=center] (in) at (1.05,-2.75)
        {\includegraphics[width=2.1cm]{figures/pf_input_image.jpg}};
-  \node[rwcap] at (1.05,-3.75) {\textbf{Input image}\\[-1pt]RGB};
+  \node[rwcap, anchor=north] at (1.05,-3.6) {\textbf{Input image}\\[-1pt]RGB};
 
   % vision encoder, projection, visual tokens
-  \node[rwico=navy] (enc) at (3.1,-2.75) {\faEye};  \frozen{enc}
-  \node[rwcap] at (3.05,-3.75) {\textbf{Vision encoder}\\[-1pt]frozen};
-  \node[rwico=navymid] (proj) at (5.2,-2.75) {\faArrowsAltH};
-  \node[rwcap] at (5.2,-3.75) {\textbf{Projection}\\[-1pt]align embeddings};
+  \node[rwico=octx!40!olit] (enc) at (3.15,-2.75) {\faEye};  \frozen{enc}
+  \node[rwcap, anchor=north] at (3.15,-3.6) {\textbf{Vision encoder}\\[-1pt]frozen};
+  \node[rwico=olit] (proj) at (5.15,-2.75) {\faArrowsAltH};
+  \node[rwcap, anchor=north] at (5.15,-3.6) {\textbf{Projection}\\[-1pt]align embeddings};
   \foreach \k in {0,1,2}
-    \node[rwtk, fill=navy!70] (v\k) at (6.65+0.45*\k,-2.75) {};
-  \node[rwcap] at (7.1,-3.75) {\textbf{Visual tokens}\\[-1pt]$E_v$};
+    \node[rwtk, fill=olit!60!oour] (v\k) at (6.8+0.45*\k,-2.75) {};
+  \node[rwcap, anchor=north] at (7.2,-3.6) {\textbf{Visual tokens}\\[-1pt]$E_v$};
 
   % ViCaPT module with the trainable vector from above
-  \node[rounded corners=7pt, fill=accent, text=white, minimum width=2.1cm, minimum height=1.25cm,
-        align=center, font=\small\bfseries] (vic) at (9.25,-2.75) {ViCaPT\\[-1pt]module};
-  \node[pfbadge=accent, minimum size=4.6mm, font=\scriptsize] at ($(vic.north east)+(-0.08,-0.08)$) {\faCapsules};
-  \node[rwtk, fill=orange!85!black, minimum size=5.5mm, text=white, font=\scriptsize] (p) at (9.25,-1.45) {$p^i$};
-  \node[anchor=west, font=\scriptsize, text=accent] at (9.6,-1.45) {\faFire\ \textbf{trainable} task-aware vector};
-  \draw[rwflow, draw=accent] (p) -- (vic);
-  \node[rwcap] at (9.25,-3.75) {\textbf{Capsule injection}\\[-1pt]visual semantics $+\,p^i$};
+  \node[rounded corners=7pt, fill=otrn, text=white, minimum width=2.1cm, minimum height=1.25cm,
+        align=center, font=\small\bfseries] (vic) at (9.6,-2.75) {ViCaPT\\[-1pt]module};
+  \node[pfbadge=otrn, minimum size=4.6mm, font=\scriptsize] at ($(vic.north east)+(-0.08,-0.08)$) {\faCapsules};
+  \node[rwtk, fill=otrn!75, draw=otrn, minimum size=5.5mm, text=white, font=\scriptsize] (p) at (9.6,-1.45) {$p^i$};
+  \node[anchor=west, font=\scriptsize, text=otrn] at (9.95,-1.45) {\faFire\ \textbf{trainable} task-aware vector};
+  \draw[rwflow, draw=otrn] (p) -- (vic);
+  \node[rwcap, anchor=north] at (9.6,-3.6) {\textbf{Capsule injection}\\[-1pt]visual semantics $+\,p^i$};
 
   % frozen decoder and caption
-  \node[rwico=navy] (dec) at (11.85,-2.75) {\faAlignLeft};  \frozen{dec}
-  \node[rwcap] at (11.95,-3.75) {\textbf{Language decoder}\\[-1pt]frozen\\[-1pt]capsule guided};
-  \node[rwchip, font=\scriptsize\bfseries, text=navy] (en) at (13.55,-2.45) {EN};
-  \node[rwchip, font=\scriptsize\bfseries, text=accent] (bn) at (13.55,-3.05) {BN};
+  \node[rwico=oour] (dec) at (12.35,-2.75) {\faAlignLeft};  \frozen{dec}
+  \node[rwcap, anchor=north] at (12.4,-3.6) {\textbf{Language decoder}\\[-1pt]frozen\\[-1pt]capsule guided};
+  \node[rwchip, font=\scriptsize\bfseries, text=oour] (en) at (13.7,-2.4) {EN};
+  \node[rwchip, font=\scriptsize\bfseries, text=otrn] (bn) at (13.7,-3.1) {BN};
 
-  \draw[rwflow] (in) -- (enc);
-  \draw[rwflow] (enc) -- (proj);
-  \draw[rwflow] (proj) -- (v0.west);
-  \draw[rwflow] (v2.east) -- (vic);
-  \draw[rwflow] (vic) -- (dec);
+  \draw[rwflow, draw=octx] (in) -- (enc);
+  \draw[rwflow, draw=octx!50!olit] (enc) -- (proj);
+  \draw[rwflow, draw=olit] (proj) -- (v0.west);
+  \draw[rwflow, draw=olit!60!oour] (v2.east) -- (vic);
+  \draw[rwflow, draw=oour] (vic) -- (dec);
   \draw[rwflow] (dec) -- (en.west);
   \draw[rwflow] (dec) -- (bn.west);
 
   % legend + note
-  \draw[gray!30, line width=0.6pt] (0,-4.55) -- (13.9,-4.55);
-  \node[anchor=west, font=\scriptsize] at (0,-4.95)
-       {{\color{navymid}\faSnowflake}\ \textbf{frozen} pretrained backbone \qquad
-        {\color{accent}\faFire}\ \textbf{trainable} guidance \qquad
-        {\color{accent}\faCapsules}\ vision-aware capsule};
-  \node[anchor=west, font=\scriptsize\itshape, text=softgray, inner sep=0pt] at (0,-5.45)
+  \draw[gray!30, line width=0.6pt] (0,-4.85) -- (13.9,-4.85);
+  \node[anchor=west, font=\scriptsize] at (0,-5.2)
+       {{\color{olit}\faSnowflake}\ \textbf{frozen} pretrained backbone \qquad
+        {\color{otrn}\faFire}\ \textbf{trainable} guidance \qquad
+        {\color{otrn}\faCapsules}\ vision-aware capsule};
+  \node[anchor=west, font=\scriptsize\itshape, text=softgray, inner sep=0pt] at (0,-5.57)
        {Conceptual architecture; backbone, projection training and injection strategy remain to be finalized.};
-  \node[anchor=west, font=\scriptsize\itshape, text=softgray, inner sep=0pt] at (0,-5.8)
+  \node[anchor=west, font=\scriptsize\itshape, text=softgray, inner sep=0pt] at (0,-5.9)
        {Input image: AI-generated illustration.};
 \end{tikzpicture}
 \end{frame}
@@ -1554,35 +1575,35 @@ All data is English and in-domain.\\[4pt]
 \centering
 \begin{tikzpicture}
   \pfhead{DATASET}{\faDatabase}
-    {\textbf{\color{navy}Parallel language annotations} over the \textbf{\color{navy}same image collection}.}
+    {\textbf{\color{oour}Parallel language annotations} over the \textbf{\color{oour}same image collection}.}
 
   % hub: shared images
-  \node[rwico=navymid, minimum size=12mm, font=\Large] (hub) at (6.95,-1.9) {\faImages};
-  \node[font=\small\bfseries, text=navymid] at (6.95,-2.85) {Flickr30k images};
-  \node[font=\Huge\bfseries, text=navy] at (6.95,-3.55) {31,783};
+  \node[rwico=olit, minimum size=12mm, font=\Large] (hub) at (6.95,-1.9) {\faImages};
+  \node[font=\small\bfseries, text=olit] at (6.95,-2.85) {Flickr30k images};
+  \node[font=\Huge\bfseries, text=oour] at (6.95,-3.55) {31,783};
   \node[font=\small, text=black!75] at (6.95,-4.2) {unique images};
 
   % English branch
-  \node[rwico=navy, font=\small\bfseries] (en) at (2.1,-1.9) {EN};
-  \node[font=\small\bfseries, text=navy] at (2.1,-2.85) {Flickr30k \,$\cdot$\, English};
-  \node[font=\huge\bfseries, text=navy] at (2.1,-3.55) {158,915};
+  \node[rwico=oour, font=\small\bfseries] (en) at (2.1,-1.9) {EN};
+  \node[font=\small\bfseries, text=oour] at (2.1,-2.85) {Flickr30k \,$\cdot$\, English};
+  \node[font=\huge\bfseries, text=oour] at (2.1,-3.55) {158,915};
   \node[font=\scriptsize, text=black!75] at (2.1,-4.2) {captions $\cdot$ 5 human-written per image};
 
   % Bangla branch
-  \node[rwico=accent, font=\small\bfseries] (bn) at (11.8,-1.9) {BN};
-  \node[font=\small\bfseries, text=accent] at (11.8,-2.85) {BanglaView \,$\cdot$\, Bangla};
-  \node[font=\huge\bfseries, text=accent] at (11.8,-3.55) {158,915};
+  \node[rwico=otrn, font=\small\bfseries] (bn) at (11.8,-1.9) {BN};
+  \node[font=\small\bfseries, text=otrn] at (11.8,-2.85) {BanglaView \,$\cdot$\, Bangla};
+  \node[font=\huge\bfseries, text=otrn] at (11.8,-3.55) {158,915};
   \node[font=\scriptsize, text=black!75] at (11.8,-4.2) {captions $\cdot$ translated and expert-refined};
 
-  \draw[rwflow, draw=navy!70] (hub) -- node[above, font=\scriptsize, text=navy] {English annotations} (en);
-  \draw[rwflow, draw=accent!80] (hub) -- node[above, font=\scriptsize, text=accent] {Bangla annotations} (bn);
+  \draw[rwflow, draw=oour!70] (hub) -- node[above, font=\scriptsize, text=oour] {English annotations} (en);
+  \draw[rwflow, draw=otrn!80] (hub) -- node[above, font=\scriptsize, text=otrn] {Bangla annotations} (bn);
 
   % warning + sources
-  \draw[gray!30, line width=0.6pt] (0,-4.65) -- (13.9,-4.65);
-  \node[rwico=accent, minimum size=6.5mm, font=\scriptsize] at (0.33,-5.08) {\faExclamationTriangle};
-  \node[anchor=west, font=\small] at (0.8,-5.08)
-       {Verify filename alignment; use \textbf{\color{accent}identical image-level splits} to prevent leakage.};
-  \node[anchor=west, font=\tiny, text=softgray] at (0,-5.6)
+  \draw[gray!30, line width=0.6pt] (0,-4.6) -- (13.9,-4.6);
+  \node[rwico=otrn, minimum size=6.5mm, font=\scriptsize] at (0.33,-5.02) {\faExclamationTriangle};
+  \node[anchor=west, font=\small] at (0.8,-5.02)
+       {Verify filename alignment; use \textbf{\color{otrn}identical image-level splits} to prevent leakage.};
+  \node[anchor=west, font=\tiny, text=softgray] at (0,-5.7)
        {Sources: Flickr30k, Young \textit{et al.} \reflink{6} \;$\cdot$\; BanglaView, Hossain \& Hasan \reflink{7}};
 \end{tikzpicture}
 \end{frame}
@@ -1599,25 +1620,25 @@ All data is English and in-domain.\\[4pt]
 
   % visual understanding
   \node[rwlbl] at (6.9,0) {VISUAL UNDERSTANDING};
-  \foreach \x/\c/\ic/\l/\w in {7.55/navy/\faPaw/OBJECTS/two dogs, 9.95/accent/\faRunning/ACTION/playing,
-                               12.35/good/\faLeaf/CONTEXT/grass}{
+  \foreach \x/\c/\ic/\l/\w in {7.55/oour/\faPaw/OBJECTS/two dogs, 9.95/otrn/\faRunning/ACTION/playing,
+                               12.35/octx/\faLeaf/CONTEXT/grass}{
     \node[rwico=\c, minimum size=7mm, font=\small] at (\x,-0.75) {\ic};
     \node[font=\tiny\bfseries, text=\c] at (\x,-1.32) {\l};
     \node[font=\normalsize\bfseries, text=\c] at (\x,-1.7) {\w};
   }
 
-  \draw[rwflow] (9.95,-2.05) -- (9.95,-2.5);
+  \draw[rwflow, draw=olit] (9.95,-2.1) -- (9.95,-2.5);
   \node[rwlbl] at (6.9,-2.75) {FLUENT LANGUAGE GENERATION};
 
   % English caption
-  \node[rwico=navy, minimum size=7.5mm, font=\scriptsize\bfseries] at (7.25,-3.45) {EN};
+  \node[rwico=oour, minimum size=7.5mm, font=\scriptsize\bfseries] at (7.25,-3.45) {EN};
   \node[anchor=west, font=\large] at (7.75,-3.45)
-       {{\color{navy}\textbf{Two dogs}} are {\color{accent}\textbf{playing}} on the {\color{good}\textbf{grass}}.};
+       {{\color{oour}\textbf{Two dogs}} are {\color{otrn}\textbf{playing}} on the {\color{octx}\textbf{grass}}.};
 
   % Bangla caption
-  \node[rwico=accent, minimum size=7.5mm, font=\scriptsize\bfseries] at (7.25,-4.35) {BN};
+  \node[rwico=otrn, minimum size=7.5mm, font=\scriptsize\bfseries] at (7.25,-4.35) {BN};
   \node[anchor=west] at (7.75,-4.35)
-       {\bnL{\color{navy}দুটি কুকুর} {\color{good}ঘাসের ওপর} {\color{accent}খেলছে}।};
+       {\bnL{\color{oour}দুটি কুকুর} {\color{octx}ঘাসের ওপর} {\color{otrn}খেলছে}।};
 
   \node[anchor=west, font=\scriptsize, text=softgray, text width=6.9cm, align=left, inner sep=0pt] at (6.9,-5.25)
        {The same image must be described with the \textbf{same objects, action and context} in either language.};
@@ -1631,18 +1652,18 @@ All data is English and in-domain.\\[4pt]
 \centering
 \begin{tikzpicture}
   \pfhead{WORKFLOW}{\faCapsules}
-    {\textbf{\color{accent}Image-specific capsule prompts} guide caption generation.}
+    {\textbf{\color{otrn}Image-specific capsule prompts} guide caption generation.}
 
-  \draw[navy!25, line width=2.2pt] (0.85,-2.2) -- (13.05,-2.2);
+  \shade[left color=octx!35, right color=oour!35] (0.85,-2.24) rectangle (13.05,-2.16);
   \foreach \ic/\c/\t/\s [count=\k from 1] in {
-      \faImage/navymid/Image input/{Flickr30k / BanglaView},
-      \faEye/navy/Visual extraction/{frozen vision encoder},
-      \faArrowsAltH/navy/Feature alignment/{project visual tokens},
-      \faCompress/navy/Instance representation/{mean pool visual embeddings},
-      \faCapsules/accent/Capsule construction/{add task-aware vector},
-      \faLayerGroup/accent/Layer-wise integration/{inject adaptive capsules},
-      \faPenNib/navy/Caption generation/{autoregressive decoding},
-      \faLanguage/good/Output/{English or Bangla}} {
+      \faImage/octx/Image input/{Flickr30k / BanglaView},
+      \faEye/octx!60!olit/Visual extraction/{frozen vision encoder},
+      \faArrowsAltH/octx!30!olit/Feature alignment/{project visual tokens},
+      \faCompress/olit/Instance representation/{mean pool visual embeddings},
+      \faCapsules/otrn/Capsule construction/{add task-aware vector},
+      \faLayerGroup/otrn/Layer-wise integration/{inject adaptive capsules},
+      \faPenNib/olit!50!oour/Caption generation/{autoregressive decoding},
+      \faLanguage/oour/Output/{English or Bangla}} {
     \pgfmathsetmacro{\x}{0.85+1.743*(\k-1)}
     \node[font=\tiny\bfseries, text=\c] at (\x,-1.45) {0\k};
     \node[pfstep=\c] at (\x,-2.2) {\ic};
@@ -1653,116 +1674,117 @@ All data is English and in-domain.\\[4pt]
   }
 
   % phases
-  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, navy, line width=0.8pt]
-       (0.3,-3.95) -- (6.6,-3.95) node[midway, below=6pt, font=\scriptsize\bfseries, text=navy]
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, olit, line width=0.8pt]
+       (0.3,-3.95) -- (6.6,-3.95) node[midway, below=6pt, font=\scriptsize\bfseries, text=olit]
        {\faSnowflake\ \ see the image \,(frozen)};
-  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, accent, line width=0.8pt]
-       (7.15,-3.95) -- (10.08,-3.95) node[midway, below=6pt, font=\scriptsize\bfseries, text=accent]
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, otrn, line width=0.8pt]
+       (7.15,-3.95) -- (10.08,-3.95) node[midway, below=6pt, font=\scriptsize\bfseries, text=otrn]
        {\faFire\ \ build capsules \,(trainable)};
-  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, good, line width=0.8pt]
-       (10.62,-3.95) -- (13.6,-3.95) node[midway, below=6pt, font=\scriptsize\bfseries, text=good]
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}, oour, line width=0.8pt]
+       (10.62,-3.95) -- (13.6,-3.95) node[midway, below=6pt, font=\scriptsize\bfseries, text=oour]
        {\faPenNib\ \ write the caption};
 
-  \draw[gray!30, line width=0.6pt] (0,-4.85) -- (13.9,-4.85);
-  \node[rwico=accent, minimum size=6.5mm, font=\scriptsize] at (0.33,-5.25) {\faFire};
-  \node[anchor=west, font=\footnotesize, inner sep=0pt, text width=13.1cm, align=left] at (0.8,-5.25)
-       {\textbf{Training:} optimize {\color{accent}\textbf{capsule vectors}} (and any designated projection parameters);
-        keep the {\color{navymid}\textbf{backbone frozen}}.};
-  \node[anchor=west, font=\scriptsize\itshape, text=softgray, inner sep=0pt] at (0,-5.8)
+  \draw[gray!30, line width=0.6pt] (0,-4.75) -- (13.9,-4.75);
+  \node[rwico=otrn, minimum size=6.5mm, font=\scriptsize] at (0.33,-5.2) {\faFire};
+  \node[anchor=west, font=\footnotesize, inner sep=0pt, text width=13.1cm, align=left] at (0.8,-5.2)
+       {\textbf{Training:} optimize {\color{otrn}\textbf{capsule vectors}} (and any designated projection parameters);
+        keep the {\color{olit}\textbf{backbone frozen}}.};
+  \node[anchor=west, font=\scriptsize\itshape, text=softgray, inner sep=0pt] at (0,-5.9)
        {Workflow is conceptual; no results are reported.};
 \end{tikzpicture}
 \end{frame}
 
 % ---------------------------------------------------------------- PS 2: methodology
-\begin{frame}{Proposed Solution (Cont'd): Vision-aware Capsule Methodology}
-\centering
-\begin{tikzpicture}
-  \pfhead{METHODOLOGY}{\faSitemap}
-    {A candidate extension of the original \textbf{\color{navy}CaPT layer-wise construction} \reflink{1}.}
-
-  % four stages as a ladder: step, name, equation
-  \draw[navy!25, line width=2pt] (0.3,-1.5) -- (0.3,-3.15);
-  \foreach \y/\n/\c/\l/\e in {
-      -1.5/1/navy/Visual extraction/{$V = f_{\text{vision}}(I)$},
-      -2.05/2/navy/Feature alignment/{${\color{navy}E_v} = g(V)$},
-      -2.6/3/accent/First capsule/{$S^{1} = {\color{accent}p^{1}} + \text{Mean}({\color{navy}E_v})$},
-      -3.15/4/accent/Subsequent capsules/{$S^{i} = {\color{accent}p^{i}} + \text{Mean}\big(\hat{S}^{i-1} \oplus {\color{navy}H_v^{i-1}}\big)$}}{
-    \node[pfstep=\c, minimum size=5.5mm, font=\scriptsize\bfseries] at (0.3,\y) {\n};
-    \node[anchor=west, font=\footnotesize\bfseries, text=\c] at (0.8,\y) {\l};
-    \node[anchor=west, font=\large] at (4.3,\y) {\e};
-  }
-  \draw[-{Stealth[length=2mm]}, accent, line width=0.9pt]
-       (10.6,-3.15) .. controls (11.6,-3.15) and (11.6,-2.6) .. (10.6,-2.6);
-  \node[anchor=west, font=\scriptsize, text=accent, align=left] at (11.45,-2.88)
-       {repeated for every layer\\[-1pt]$i = 2, \dots, L$};
-
-  % likelihood
-  \fill[navylight!70, rounded corners=8pt] (0,-3.6) rectangle (13.9,-4.45);
-  \node[rwlbl] at (0.2,-4.02) {CAPTION LIKELIHOOD};
-  \node[font=\Large, text=navy] at (8.0,-4.02)
-       {$P(Y \mid I,\ell) \;=\; \prod_{t} P\big(y_t \mid y_{<t},\, I,\, \ell\big)$};
-
-  % legend
-  \node[anchor=west, font=\scriptsize] at (0,-4.85)
-       {${\color{accent}p^{i}}$: \textbf{trainable} vector \quad$\cdot$\quad
-        $\hat{S}$: processed capsule \quad$\cdot$\quad
-        ${\color{navy}H_v}$: visual states \quad$\cdot$\quad
-        $\oplus$: concatenation};
-  \node[rwico=accent, minimum size=5.5mm, font=\tiny] at (0.28,-5.4) {\faExclamationTriangle};
-  \node[anchor=west, font=\scriptsize] at (0.7,-5.4)
-       {Avoid \textbf{\color{accent}future-caption leakage}: capsules may only use the image and already-generated tokens.};
-  \node[anchor=east, font=\tiny, text=softgray] at (13.9,-5.85)
-       {Adapted from CaPT, Liu \textit{et al.} \reflink{1}, Section 3.2.};
-\end{tikzpicture}
-\end{frame}
+% --- slide commented out (Vision-aware Capsule Methodology) ---
+% \begin{frame}{Proposed Solution (Cont'd): Vision-aware Capsule Methodology}
+% \centering
+% \begin{tikzpicture}
+%   \pfhead{METHODOLOGY}{\faSitemap}
+%     {A candidate extension of the original \textbf{\color{oour}CaPT layer-wise construction} \reflink{1}.}
+% 
+%   % four stages as a ladder: step, name, equation
+%   \draw[oour!25, line width=2pt] (0.3,-1.5) -- (0.3,-3.15);
+%   \foreach \y/\n/\c/\l/\e in {
+%       -1.5/1/oour/Visual extraction/{$V = f_{\text{vision}}(I)$},
+%       -2.05/2/oour/Feature alignment/{${\color{oour}E_v} = g(V)$},
+%       -2.6/3/otrn/First capsule/{$S^{1} = {\color{otrn}p^{1}} + \text{Mean}({\color{oour}E_v})$},
+%       -3.15/4/otrn/Subsequent capsules/{$S^{i} = {\color{otrn}p^{i}} + \text{Mean}\big(\hat{S}^{i-1} \oplus {\color{oour}H_v^{i-1}}\big)$}}{
+%     \node[pfstep=\c, minimum size=5.5mm, font=\scriptsize\bfseries] at (0.3,\y) {\n};
+%     \node[anchor=west, font=\footnotesize\bfseries, text=\c] at (0.8,\y) {\l};
+%     \node[anchor=west, font=\large] at (4.3,\y) {\e};
+%   }
+%   \draw[-{Stealth[length=2mm]}, otrn, line width=0.9pt]
+%        (10.6,-3.15) .. controls (11.6,-3.15) and (11.6,-2.6) .. (10.6,-2.6);
+%   \node[anchor=west, font=\scriptsize, text=otrn, align=left] at (11.45,-2.88)
+%        {repeated for every layer\\[-1pt]$i = 2, \dots, L$};
+% 
+%   % likelihood
+%   \fill[navylight!70, rounded corners=8pt] (0,-3.6) rectangle (13.9,-4.45);
+%   \node[rwlbl] at (0.2,-4.02) {CAPTION LIKELIHOOD};
+%   \node[font=\Large, text=oour] at (8.0,-4.02)
+%        {$P(Y \mid I,\ell) \;=\; \prod_{t} P\big(y_t \mid y_{<t},\, I,\, \ell\big)$};
+% 
+%   % legend
+%   \node[anchor=west, font=\scriptsize] at (0,-4.85)
+%        {${\color{otrn}p^{i}}$: \textbf{trainable} vector \quad$\cdot$\quad
+%         $\hat{S}$: processed capsule \quad$\cdot$\quad
+%         ${\color{oour}H_v}$: visual states \quad$\cdot$\quad
+%         $\oplus$: concatenation};
+%   \node[rwico=otrn, minimum size=5.5mm, font=\tiny] at (0.28,-5.4) {\faExclamationTriangle};
+%   \node[anchor=west, font=\scriptsize] at (0.7,-5.4)
+%        {Avoid \textbf{\color{otrn}future-caption leakage}: capsules may only use the image and already-generated tokens.};
+%   \node[anchor=east, font=\tiny, text=softgray] at (13.9,-5.85)
+%        {Adapted from CaPT, Liu \textit{et al.} \reflink{1}, Section 3.2.};
+% \end{tikzpicture}
+% \end{frame}
 
 % ---------------------------------------------------------------- PS 3: worked example
 \begin{frame}{Proposed Solution (Cont'd): Example of How ViCaPT Works}
 \centering
 \begin{tikzpicture}
   \pfhead{WORKED EXAMPLE}{\faCalculator}
-    {Hypothetical \textbf{\color{navy}3-dimensional} embeddings illustrate capsule construction.}
+    {Hypothetical \textbf{\color{oour}3-dimensional} embeddings illustrate capsule construction.}
 
   % image
   \node[inner sep=0pt] (img) at (1.05,-2.45) {\includegraphics[width=2.1cm]{figures/pf_illustrative.jpg}};
   \node[rwcap, font=\tiny, text=softgray] at (1.05,-3.4) {illustrative image};
 
   % 1. visual embeddings
-  \node[font=\scriptsize\bfseries, text=navy] at (3.75,-1.45) {1 \; Visual embeddings};
-  \pfvec{3.75}{-1.95}{1,2,3}{navy!80}{a}
-  \pfvec{3.75}{-2.51}{3,4,5}{navymid!85}{b}
-  \pfvec{3.75}{-3.07}{2,3,4}{navy!60}{c}
+  \node[font=\scriptsize\bfseries, text=oour] at (3.75,-1.45) {1 \; Visual embeddings};
+  \pfvec{3.75}{-1.95}{1,2,3}{octx}{a}
+  \pfvec{3.75}{-2.51}{3,4,5}{olit}{b}
+  \pfvec{3.75}{-3.07}{2,3,4}{octx!50!olit}{c}
   % 2. mean pooling
-  \node[font=\scriptsize\bfseries, text=navy] at (6.75,-1.45) {2 \; Mean pooling};
-  \pfvec{6.75}{-2.51}{2,3,4}{navy}{m}
+  \node[font=\scriptsize\bfseries, text=oour] at (6.75,-1.45) {2 \; Mean pooling};
+  \pfvec{6.75}{-2.51}{2,3,4}{oour}{m}
   % 3. add task vector
-  \node[font=\scriptsize\bfseries, text=accent] at (9.45,-1.45) {3 \; Add task vector};
-  \pfvec{9.45}{-1.95}{2,3,4}{navy}{q}
-  \node[font=\large\bfseries, text=accent] at (9.45,-2.51) {$+$};
-  \pfvec{9.45}{-3.07}{0.5,1,0.5}{orange!85!black}{t}
-  \node[font=\tiny, text=orange!85!black, anchor=north] at (9.45,-3.35) {trainable task vector};
+  \node[font=\scriptsize\bfseries, text=otrn] at (9.45,-1.45) {3 \; Add task vector};
+  \pfvec{9.45}{-1.95}{2,3,4}{oour}{q}
+  \node[font=\large\bfseries, text=otrn] at (9.45,-2.51) {$+$};
+  \pfvec{9.45}{-3.07}{0.5,1,0.5}{otrn!70}{t}
+  \node[font=\tiny\bfseries, text=otrn, anchor=north] at (9.45,-3.35) {trainable task vector};
   % capsule
-  \node[font=\scriptsize\bfseries, text=accent, align=center] at (12.6,-1.5) {\faCapsules\ Vision-aware\\[-1pt]capsule};
-  \draw[accent, line width=1.2pt, rounded corners=9pt, fill=accent!8] (11.55,-2.05) rectangle (13.65,-2.97);
-  \pfvec{12.6}{-2.51}{2.5,4,4.5}{accent}{s}
+  \node[font=\scriptsize\bfseries, text=otrn, align=center] at (12.6,-1.5) {\faCapsules\ Vision-aware\\[-1pt]capsule};
+  \draw[otrn, line width=1.2pt, rounded corners=9pt, fill=otrn!8] (11.55,-2.05) rectangle (13.65,-2.97);
+  \pfvec{12.6}{-2.51}{2.5,4,4.5}{otrn}{s}
 
-  \draw[rwflow] (img) -- (b-1.west);
-  \draw[rwflow] (b1.east) -- node[above, font=\tiny, text=navy] {mean} (m-1.west);
-  \draw[rwflow] (m1.east) -- (q-1.west);
-  \draw[rwflow] (q1.east) -- node[above, font=\tiny, text=accent] {sum} (11.5,-2.51);
+  \draw[rwflow, draw=octx] (img) -- (b-1.west);
+  \draw[rwflow, draw=olit] (b1.east) -- node[above, font=\tiny, text=oour] {mean} (m-1.west);
+  \draw[rwflow, draw=oour] (m1.east) -- (q-1.west);
+  \draw[rwflow, draw=otrn] (q1.east) -- node[above, font=\tiny, text=otrn] {sum} (11.5,-2.51);
 
   % capsule -> decoder -> captions (U-turn)
-  \draw[rwflow] (12.6,-3.0) -- (12.6,-4.1);
-  \node[rwico=navy] (dec) at (12.6,-4.6) {\faAlignLeft};
-  \node[rwcap] at (12.6,-5.35) {\textbf{Language decoder}\\[-1pt]conditioned on image tokens};
-  \draw[rwflow] (dec) -- (10.2,-4.6);
-  \node[rwlbl] at (3.1,-3.75) {GENERATED CAPTION};
-  \node[rwico=navy, minimum size=6.5mm, font=\tiny\bfseries] at (3.4,-4.3) {EN};
-  \node[anchor=west, font=\large] at (3.85,-4.3) {A dog is running on the grass.};
-  \node[rwico=accent, minimum size=6.5mm, font=\tiny\bfseries] at (3.4,-5.0) {BN};
-  \node[anchor=west] at (3.85,-5.0) {\bnL একটি কুকুর ঘাসের ওপর দৌড়াচ্ছে।};
+  \draw[rwflow, draw=otrn] (12.6,-3.0) -- (12.6,-3.95);
+  \node[rwico=oour] (dec) at (12.6,-4.45) {\faAlignLeft};
+  \node[rwcap] at (12.6,-5.15) {\textbf{Language decoder}\\[-1pt]conditioned on image tokens};
+  \draw[rwflow, draw=oour] (dec) -- (10.2,-4.45);
+  \node[rwlbl] at (3.1,-3.95) {GENERATED CAPTION};
+  \node[rwico=oour, minimum size=6.5mm, font=\tiny\bfseries] at (3.4,-4.5) {EN};
+  \node[anchor=west, font=\large] at (3.85,-4.5) {A dog is running on the grass.};
+  \node[rwico=otrn, minimum size=6.5mm, font=\tiny\bfseries] at (3.4,-5.15) {BN};
+  \node[anchor=west] at (3.85,-5.15) {\bnL একটি কুকুর ঘাসের ওপর দৌড়াচ্ছে।};
 
-  \node[anchor=west, font=\scriptsize\itshape, text=softgray] at (0,-5.75)
+  \node[anchor=west, font=\scriptsize\itshape, text=softgray] at (0,-5.85)
        {Illustrative arithmetic and captions only; not actual model output. Image: AI-generated illustration.};
 \end{tikzpicture}
 \end{frame}
@@ -1770,6 +1792,7 @@ All data is English and in-domain.\\[4pt]
 
 
 % =====================================================================
+\section{References}
 
 \begin{frame}{References}
 \scriptsize
