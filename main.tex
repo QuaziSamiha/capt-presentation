@@ -68,7 +68,7 @@
   \node[text=white, font=\LARGE\bfseries, align=center] at ([yshift=-2.3cm]current page.north)
        {ViCaPT: Vision-Aware Capsule Prompt-Tuning\\[2pt] for Image-to-Text Generation};
   \node[text=navy, font=\normalsize\bfseries, align=center] at ([yshift=-4.2cm]current page.north)
-       {Deep Learning (CSE 6709)};
+       {Deep Learning (CSE 6709) \quad{\color{softgray}$\vert$}\quad {\color{accent}Group No: 01}};
 
   \node[anchor=north, align=center, font=\small] at ([xshift=-4.9cm,yshift=-4.95cm]current page.north)
        {{\color{accent}\bfseries Presented To}\\[3pt]
@@ -1432,7 +1432,7 @@ that knows both \textbf{the task} and \textbf{the input}.}
 
   \rwverdict{Achieves \textbf{122.9 CIDEr} on MSCOCO with \textbf{14M trainable parameters}.}
             {Depends on external caption retrieval;
-             {\color{accent}\textbf{lacks Bangla caption evaluation}}.}
+             {\color{accent}\textbf{lacks single-vector capsule prompting and Bangla caption evaluation}}.}
 \end{tikzpicture}
 \end{frame}
 
@@ -1786,6 +1786,59 @@ that knows both \textbf{the task} and \textbf{the input}.}
 
   \node[anchor=west, font=\scriptsize\itshape, text=softgray] at (0,-5.85)
        {Illustrative arithmetic and captions only; not actual model output. Image: AI-generated illustration.};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------- PS 4: evaluation metrics
+% \evcard{x}{y-top}{colour}{icon}{title}{purpose}{items}
+\newcommand{\evcard}[7]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[#3, line width=0.9pt, fill=#3!6, rounded corners=7pt] (0,0) rectangle (6.85,-1.75);
+    \node[rwico=#3, minimum size=6.5mm, font=\footnotesize] at (0.45,-0.45) {#4};
+    \node[anchor=west, font=\footnotesize\bfseries, text=#3, inner sep=0pt] at (0.88,-0.33) {#5};
+    \node[anchor=west, font=\tiny\itshape, text=black!60, inner sep=0pt] at (0.88,-0.6) {#6};
+    \draw[#3!30, line width=0.6pt] (0.22,-0.85) -- (6.63,-0.85);
+    \def\evc{#3}#7
+  \end{scope}}
+% \evitem{x}{y}{marker}{metric}{tag}
+\newcommand{\evitem}[5]{%
+  \node[anchor=west, font=\scriptsize, inner sep=0pt] at (#1,#2)
+       {{\color{\evc}\bfseries #3}\ #4\,\ {\tiny #5}};}
+\newcommand{\evnew}{\tikz[baseline=-0.6ex]\node[fill=otrn!15, text=otrn, rounded corners=2pt, inner sep=1.5pt,
+  font=\fontsize{5}{5}\selectfont\bfseries]{NEW};}
+
+\begin{frame}{Proposed Solution (Cont'd): Evaluation Metrics}
+\centering
+\begin{tikzpicture}
+  \pfhead{EVALUATION PLAN}{\faClipboardCheck}
+    {{\normalsize Goal: \textbf{\color{oour}high-quality bilingual captions} with \textbf{\color{otrn}minimal trainable parameters}.}}
+
+  \evcard{0}{-1.3}{octx}{\faCommentDots}{Caption Quality}{Similarity to reference captions}{%
+    \evitem{0.3}{-1.1}{$\uparrow$}{BLEU-1 to BLEU-4}{\reflink{5}}
+    \evitem{3.7}{-1.1}{$\uparrow$}{METEOR}{\reflink{5}}
+    \evitem{0.3}{-1.45}{$\uparrow$}{ROUGE-L}{\evnew}
+    \evitem{3.7}{-1.45}{$\uparrow$}{\textbf{CIDEr}}{\reflink{2}\,\reflink{4}\,\reflink{5}}}
+  \evcard{7.05}{-1.3}{olit}{\faSlidersH}{Parameter Efficiency}{Cost of model adaptation}{%
+    \evitem{0.3}{-1.1}{$\downarrow$}{\textbf{Trainable parameters}}{\reflink{1}\,\reflink{4}}
+    \evitem{0.3}{-1.45}{$\downarrow$}{Trainable parameter ratio (\%)}{}}
+  \evcard{0}{-3.2}{olit!50!oour}{\faStopwatch}{Computational Efficiency}{Computational resource requirements}{%
+    \evitem{0.3}{-1.1}{$\downarrow$}{\textbf{Training time}}{\reflink{1}\,\reflink{2}}
+    \evitem{3.3}{-1.1}{$\downarrow$}{GPU memory usage}{\reflink{2}}
+    \evitem{0.3}{-1.45}{$\downarrow$}{Inference latency}{\evnew}}
+  \evcard{7.05}{-3.2}{otrn}{\faCrosshairs}{Attention Analysis}{Investigate the attention-anchor hypothesis}{%
+    \evitem{0.3}{-1.1}{\faSearch}{Capsule--visual token attention}{\reflink{1}}
+    \evitem{0.3}{-1.45}{\faSearch}{Layer-wise attention visualization}{}}
+
+  % key takeaway
+  \fill[oour, rounded corners=6pt] (0,-5.12) rectangle (13.9,-5.6);
+  \node[anchor=west, text=white, font=\scriptsize, inner sep=0pt] at (0.25,-5.36)
+       {\faStar\ \ \textbf{Key measurements:} \ CIDEr \,$\cdot$\, trainable-parameter \% \,$\cdot$\, training time
+        \ \ {\color{white!75!octx}+ attention analysis}};
+
+  \node[anchor=west, font=\tiny, text=softgray, inner sep=0pt] at (0,-5.88)
+       {$\uparrow$ higher better \ \ $\downarrow$ lower better \ \ \evnew\ additional metric};
+  \node[anchor=east, font=\tiny, text=softgray, inner sep=0pt] at (13.9,-5.88)
+       {Evaluation inspired by CaPT \reflink{1}, DePT \reflink{2}, PAELLA \reflink{4} and ViPCap \reflink{5}.};
 \end{tikzpicture}
 \end{frame}
 
